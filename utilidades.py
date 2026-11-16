@@ -52,3 +52,21 @@ def leer_matriz(n):
         fila = leer_vector(n, f"Fila {i + 1}: ")
         matriz.append(fila)
     return matriz
+
+def imprimir_tabla(historial, decimales=6):
+    n = len(historial[0][1])
+    ancho = decimales + 8
+    linea = "k".rjust(4)
+    for i in range(n):
+        linea += ("x" + str(i + 1)).rjust(ancho)
+    linea += "error".rjust(ancho)
+    print(linea)
+    for k, x, error in historial:
+        linea = str(k).rjust(4)
+        for valor in x:
+            linea += f"{valor:.{decimales}f}".rjust(ancho)
+        if error is None:
+            linea += "-".rjust(ancho)
+        else:
+            linea += f"{error:.{decimales}f}".rjust(ancho)
+        print(linea)
