@@ -1,6 +1,7 @@
 # Decisiones
 
 ## 2026-11-15
+
 - **Python por consola.** Por qué: sintaxis cercana a MATLAB (el software
   del curso), poco código, sin licencia. Descartados VBA de Excel
   (depuración lenta) y C# (más armazón, sin matrices nativas).
@@ -15,3 +16,21 @@
   cuadernos pensados para explicar, y el código propio se puede sustentar.
 - **Agente AN con el patrón de Back.** Por qué: quien escribe los
   métodos es Ricardo; el agente escribe tests y propone diffs.
+- **Tests primero.** El agente propone los tests y se detiene, Ricardo da
+  el OK, el agente los escribe, y Ricardo escribe el método. Por qué: los
+  valores esperados salen de ejercicios de clase y quedan fijados antes
+  del código.
+- **Dominancia diagonal estricta** (mayor, no mayor o igual). Por qué: es
+  la fórmula general del cuaderno, y los tests la fijan. A confirmar con
+  el profesor si acepta la igualdad; si la acepta, cambia un test y una
+  comparación.
+- **Las funciones de utilidades van en Python puro.** Por qué: devuelven
+  `True`, `False` y números nativos, y se pueden explicar línea por línea.
+- **Configuración del agente versionada, salvo settings.local.json.**
+  Por qué: el repo es propio; en Back es local porque el repo es compartido.
+- **Cómo se entregan los cambios.** Documentos cortos (docs/, CLAUDE.md):
+  completos por heredoc. Código: `grep -n` antes de cada edición, y una
+  edición por guardado. Por qué: Prettier formatea Markdown al guardar e
+  inserta líneas; el 2026-11-15 dos ediciones por número de línea cayeron
+  en la línea equivocada (arreglo en el commit d6a0077).
+- **Commits en inglés, `type(module): description`, un propósito por commit.**

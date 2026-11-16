@@ -14,21 +14,37 @@ ni entrega.
 - Carpeta: ~/DevSu/Dev/AN/metodos_numericos (repos clonados van al lado, en ~/DevSu/Dev/AN)
 - Python 3.14.6 de Homebrew, en .venv (creado con /opt/homebrew/bin/python3)
 - NumPy 2.5.5, pytest 9.2.0, pip 26.3
-- VS Code con Python, Pylance y debugpy
-- Git inicializado en main, sin remoto
+- VS Code con Python, Pylance y debugpy. Prettier formatea Markdown al guardar.
+- Git en main, sin remoto. Último commit de código: f708bd9.
 - OJO: fuera del .venv, `python3` es el 3.9.6 de Apple
 
 ## Fases
 
-| Fase | Contenido                                                            | Estado             |
-| ---- | -------------------------------------------------------------------- | ------------------ |
-| 0    | Entorno, docs y agente AN                                            | Hecho (2026-11-15) |
-| 1    | utilidades.py: leer matriz, tabla de iteraciones, criterio de parada | Pendiente          |
-| 2    | lu.py: factorización LU y sustituciones                              | Pendiente          |
-| 3    | iterativos.py: Jacobi y Gauss-Seidel, con dominancia diagonal        | Pendiente          |
-| 4    | SOR: parámetro w en Gauss-Seidel (w = 1 es Gauss-Seidel)             | Pendiente          |
-| 5    | newton2x2.py: F, jacobiano e inversa 2x2                             | Pendiente          |
-| 6    | main.py: menú de consola                                             | Pendiente          |
+| Fase | Contenido                                                                        | Estado             |
+| ---- | -------------------------------------------------------------------------------- | ------------------ |
+| 0    | Entorno, docs y agente AN                                                        | Hecho (2026-11-15) |
+| 1    | utilidades.py: criterio de parada, dominancia, leer matriz, tabla de iteraciones | En curso (2 de 4)  |
+| 2    | lu.py: factorización LU y sustituciones                                          | Pendiente          |
+| 3    | iterativos.py: Jacobi y Gauss-Seidel, con dominancia diagonal                    | Pendiente          |
+| 4    | SOR: parámetro w en Gauss-Seidel (w = 1 es Gauss-Seidel)                         | Pendiente          |
+| 5    | newton2x2.py: F, jacobiano e inversa 2x2                                         | Pendiente          |
+| 6    | main.py: menú de consola                                                         | Pendiente          |
+
+## Fase 1: detalle
+
+| Función                                      | Archivo       | Estado         |
+| -------------------------------------------- | ------------- | -------------- |
+| error_maximo(x_nuevo, x_viejo)               | utilidades.py | Hecha, 3 tests |
+| es_diagonal_dominante(A)                     | utilidades.py | Hecha, 5 tests |
+| Leer una matriz y un vector desde la consola | utilidades.py | Pendiente      |
+| Imprimir la tabla de iteraciones             | utilidades.py | Pendiente      |
+
+Suite completa: 10 passed [VERIFICADO 2026-11-15].
+
+## Próximo paso
+
+Terminar la fase 1 con las dos funciones de entrada y salida. Después, fase 2 (LU).
+Antes de la fase 2 hace falta elegir un ejercicio de clase de LU con resultado conocido.
 
 ## Casos de prueba
 
@@ -36,12 +52,14 @@ ni entrega.
   desde (1,5 ; 3,5). F(x0) = (-2,5 ; 1,625). J = [[6,5 ; 1,5], [36,75 ; 32,5]],
   det = 156,125. Primera iteración: aprox. (2,036 ; 2,844). Solución: (2 ; 3).
   [VERIFICADO 2026-11-15 contra una guía universitaria con los mismos valores]
+- La misma iteración sin redondear: (2,03603 ; 2,84388), error máximo 0,65612.
+  Sirve para el test de la fase 5.
 - LU, Jacobi y Gauss-Seidel: pendiente elegir ejercicios de clase.
 
 ## Criterios del cuaderno
 
 - Parada: máximo de |x_i^k - x_i^(k-1)| menor que la tolerancia.
-- Convergencia de Jacobi y Gauss-Seidel: dominancia diagonal
+- Convergencia de Jacobi y Gauss-Seidel: dominancia diagonal estricta
   (suficiente, no necesaria).
 
 ## Agente AN
@@ -50,3 +68,19 @@ ni entrega.
 principal va como diff para Ricardo. Hook deny-outside-tests.sh, 33 deny.
 Probado en sesión real: Write y Edit fuera de tests/ bloqueados; Edit en
 tests/ y pytest sin pedir permiso. Sin cubrir: escrituras desde Bash.
+
+Flujo probado de punta a punta con utilidades.py: el agente propone los tests
+(Fase 1) y se detiene; Ricardo da el OK; el agente escribe en tests/ y valida;
+Ricardo escribe el método hasta que la suite pasa.
+
+## Repos de referencia (consulta, sin clonar)
+
+| Repositorio                          | Sirve para                               |
+| ------------------------------------ | ---------------------------------------- |
+| jcjimenezb123/MetodosNumericosPython | Los cuatro métodos en Python (cuadernos) |
+| nickklos10/cot-4500-as4              | SOR y comprobación con NumPy             |
+| Mostafa-sh/numerical-methods         | Los mismos métodos en MATLAB             |
+
+## Cómo retomar en un chat nuevo
+
+Adjuntar docs/estado.md y docs/decisiones.md. El agente AN los lee solo al iniciar.
