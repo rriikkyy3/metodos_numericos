@@ -44,7 +44,7 @@ Suite completa: 10 passed [VERIFICADO 2026-11-15].
 ## Próximo paso
 
 Terminar la fase 1 con las dos funciones de entrada y salida. Después, fase 2 (LU).
-Antes de la fase 2 hace falta elegir un ejercicio de clase de LU con resultado conocido.
+El caso de prueba de las fases 2, 3 y 4 está en docs/casos-de-prueba.md: la fase 2 no está bloqueada.
 
 ## Casos de prueba
 
@@ -54,7 +54,8 @@ Antes de la fase 2 hace falta elegir un ejercicio de clase de LU con resultado c
   [VERIFICADO 2026-11-15 contra una guía universitaria con los mismos valores]
 - La misma iteración sin redondear: (2,03603 ; 2,84388), error máximo 0,65612.
   Sirve para el test de la fase 5.
-- LU, Jacobi y Gauss-Seidel: pendiente elegir ejercicios de clase.
+- LU, Jacobi, Gauss-Seidel y SOR: sistema 3x3 de Chapra y Canale, en
+  docs/casos-de-prueba.md. [VERIFICADO 2026-11-15]
 
 ## Criterios del cuaderno
 
