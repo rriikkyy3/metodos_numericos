@@ -1,7 +1,32 @@
+import builtins
+
 import numpy as np
 import pytest
 
-from utilidades import error_maximo, es_diagonal_dominante
+from utilidades import (
+    convertir_fila,
+    error_maximo,
+    es_diagonal_dominante,
+    leer_matriz,
+    leer_vector,
+)
+
+
+def _simular_input(monkeypatch, respuestas):
+    """Reemplaza input() por una lista de respuestas; devuelve la lista de llamadas."""
+    pendientes = list(respuestas)
+    llamadas = []
+
+    def input_falso(*args):
+        if not pendientes:
+            raise AssertionError(
+                f"input() se llamo mas de {len(respuestas)} veces (respuestas previstas: {respuestas})"
+            )
+        llamadas.append(args)
+        return pendientes.pop(0)
+
+    monkeypatch.setattr(builtins, "input", input_falso)
+    return llamadas
 
 
 # Newton 2x2 del cuaderno (docs/estado.md): de (1,5 ; 3,5) a (2,036 ; 2,844).
@@ -44,3 +69,122 @@ def test_dominante_usa_valor_absoluto():
 def test_dominante_usa_valor_absoluto_fuera_de_la_diagonal():
     # fila 1: 4 < |-3| + |-3| = 6. Sin abs() en la suma daria 4 > -6 -> True.
     assert es_diagonal_dominante([[4, -3, -3], [1, 5, 2], [1, 2, 6]]) is False
+
+
+# Lectura. Valores del caso Newton 2x2 (docs/estado.md) con coma decimal:
+# J = [[6,5 ; 1,5], [36,75 ; 32,5]] y F(x0) = (-2,5 ; 1,625).
+def test_convertir_fila_coma_decimal_jacobiano_newton():
+    assert convertir_fila("6,5 1,5", 2) == pytest.approx([6.5, 1.5], abs=1e-12)
+
+
+def test_convertir_fila_punto_decimal():
+    assert convertir_fila("6.5 1.5", 2) == pytest.approx([6.5, 1.5], abs=1e-12)
+
+
+def test_convertir_fila_negativo_f_newton():
+    assert convertir_fila("-2,5 1,625", 2) == pytest.approx([-2.5, 1.625], abs=1e-12)
+
+
+def test_convertir_fila_espacios_de_mas():
+    assert convertir_fila("  36,75    32,5  ", 2) == pytest.approx([36.75, 32.5], abs=1e-12)
+
+
+def test_convertir_fila_devuelve_float_nativo():
+    fila = convertir_fila("4 1", 2)
+    assert fila == pytest.approx([4.0, 1.0], abs=1e-12)
+    assert all(type(v) is float for v in fila)
+
+
+def test_convertir_fila_faltan_valores():
+    with pytest.raises(ValueError):
+        convertir_fila("6,5", 2)
+
+
+def test_convertir_fila_sobran_valores():
+    with pytest.raises(ValueError):
+        convertir_fila("6,5 1,5 2", 2)
+
+
+def test_convertir_fila_vacia():
+    with pytest.raises(ValueError):
+        convertir_fila("", 2)
+
+
+def test_convertir_fila_solo_espacios():
+    with pytest.raises(ValueError):
+        convertir_fila("   ", 2)
+
+
+def test_convertir_fila_valor_no_numerico():
+    with pytest.raises(ValueError):
+        convertir_fila("6,5 abc", 2)
+
+
+def test_convertir_fila_rechaza_nan_e_inf():
+    # float() acepta estos textos; el contrato los rechaza.
+    for texto in ["nan 1", "inf 1", "-inf 1", "Infinity 1"]:
+        with pytest.raises(ValueError):
+            convertir_fila(texto, 2)
+
+
+def test_convertir_fila_no_usa_input_ni_print(monkeypatch, capsys):
+    llamadas = _simular_input(monkeypatch, [])
+    assert convertir_fila("6,5 1,5", 2) == pytest.approx([6.5, 1.5], abs=1e-12)
+    assert llamadas == []
+    assert capsys.readouterr().out == ""
+
+
+def test_leer_vector_f_newton_primera_linea_valida(monkeypatch):
+    llamadas = _simular_input(monkeypatch, ["-2,5 1,625"])
+    assert leer_vector(2) == pytest.approx([-2.5, 1.625], abs=1e-12)
+    assert len(llamadas) == 1
+
+
+def test_leer_vector_reintenta_tras_lineas_invalidas(monkeypatch, capsys):
+    llamadas = _simular_input(monkeypatch, ["", "-2,5", "-2,5 x", "-2,5 1,625"])
+    assert leer_vector(2) == pytest.approx([-2.5, 1.625], abs=1e-12)
+    assert len(llamadas) == 4
+    assert capsys.readouterr().out != ""
+
+
+def test_leer_matriz_jacobiano_newton(monkeypatch):
+    llamadas = _simular_input(monkeypatch, ["6,5 1,5", "36,75 32,5"])
+    matriz = leer_matriz(2)
+    assert len(matriz) == 2
+    assert matriz[0] == pytest.approx([6.5, 1.5], abs=1e-12)
+    assert matriz[1] == pytest.approx([36.75, 32.5], abs=1e-12)
+    assert len(llamadas) == 2
+
+
+def test_leer_matriz_devuelve_listas_sin_numpy(monkeypatch):
+    _simular_input(monkeypatch, ["6,5 1,5", "36,75 32,5"])
+    matriz = leer_matriz(2)
+    assert type(matriz) is list
+    assert len(matriz) == 2
+    assert all(type(fila) is list for fila in matriz)
+
+
+def test_leer_matriz_reintenta_solo_la_fila_invalida(monkeypatch, capsys):
+    llamadas = _simular_input(monkeypatch, ["6,5 1,5", "36,75", "36,75 32,5"])
+    matriz = leer_matriz(2)
+    assert matriz[0] == pytest.approx([6.5, 1.5], abs=1e-12)
+    assert matriz[1] == pytest.approx([36.75, 32.5], abs=1e-12)
+    assert len(llamadas) == 3
+    assert capsys.readouterr().out != ""
+
+
+# Sistema 3x3 de Chapra y Canale (docs/casos-de-prueba.md) con coma decimal.
+def test_leer_matriz_3x3_chapra(monkeypatch):
+    llamadas = _simular_input(monkeypatch, ["3 -0,1 -0,2", "0,1 7 -0,3", "0,3 -0,2 10"])
+    matriz = leer_matriz(3)
+    assert len(matriz) == 3
+    assert matriz[0] == pytest.approx([3.0, -0.1, -0.2], abs=1e-12)
+    assert matriz[1] == pytest.approx([0.1, 7.0, -0.3], abs=1e-12)
+    assert matriz[2] == pytest.approx([0.3, -0.2, 10.0], abs=1e-12)
+    assert len(llamadas) == 3
+
+
+def test_leer_vector_3_chapra(monkeypatch):
+    llamadas = _simular_input(monkeypatch, ["7,85 -19,3 71,4"])
+    assert leer_vector(3) == pytest.approx([7.85, -19.3, 71.4], abs=1e-12)
+    assert len(llamadas) == 1
