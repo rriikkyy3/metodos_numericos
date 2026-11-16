@@ -166,3 +166,49 @@ def test_matriz_no_dominante_se_procesa():
     for metodo in METODOS:
         historial = metodo(A, b, X0_CHAPRA, 1e-6, max_iteraciones=3)
         assert len(historial) == 4
+
+
+# SOR: gauss_seidel con w. Valores calculados con un script de Ricardo y
+# recalculados a mano (w = 1.2 hasta k = 2, w = 0.5 en k = 1).
+def test_sor_w_1_2_chapra_iteraciones_1_y_2():
+    historial = gauss_seidel(A_CHAPRA, B_CHAPRA, X0_CHAPRA, 1e-12, max_iteraciones=2, w=1.2)
+    _assert_iteraciones(historial, [
+        (1, [3.140000, -3.362400, 8.374262], 8.374262),
+        (2, [3.047445, -2.257657, 6.729256], 1.645007),
+    ])
+
+
+def test_sor_w_0_5_chapra_iteracion_1():
+    historial = gauss_seidel(A_CHAPRA, B_CHAPRA, X0_CHAPRA, 1e-12, max_iteraciones=1, w=0.5)
+    assert len(historial) == 2
+    _assert_iteraciones(historial, [(1, [1.308333, -1.387917, 3.536496], 3.536496)])
+
+
+def test_sor_w_1_igual_a_gauss_seidel():
+    # Con (1 - w) * x_anterior + w * x_gs y w = 1 el resultado es exacto.
+    sin_w = gauss_seidel(A_CHAPRA, B_CHAPRA, X0_CHAPRA, 1e-6)
+    con_w = gauss_seidel(A_CHAPRA, B_CHAPRA, X0_CHAPRA, 1e-6, w=1)
+    assert con_w == sin_w
+
+
+# Errores del script: k = 10: 1.068e-5 ; k = 11: 2.310e-6 ; k = 12: 4.952e-7
+# (cociente ~0.21). A mano hasta k = 5 el cociente era 0.24 y apuntaba a k = 12.
+def test_sor_w_1_2_converge_chapra():
+    historial = gauss_seidel(A_CHAPRA, B_CHAPRA, X0_CHAPRA, 1e-6, w=1.2)
+    k, x, error = historial[-1]
+    assert k == 12
+    assert len(historial) == 13
+    assert x == pytest.approx(X_CHAPRA, abs=1e-6)
+    assert error < 1e-6
+
+
+def test_sor_w_invalido():
+    for w in [0, 2, -0.5, 2.5]:
+        with pytest.raises(ValueError):
+            gauss_seidel(A_CHAPRA, B_CHAPRA, X0_CHAPRA, 1e-6, w=w)
+
+
+def test_sor_w_cerca_de_los_limites_es_valido():
+    for w in [0.01, 1.99]:
+        historial = gauss_seidel(A_CHAPRA, B_CHAPRA, X0_CHAPRA, 1e-6, max_iteraciones=1, w=w)
+        assert len(historial) == 2
