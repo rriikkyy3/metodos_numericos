@@ -15,7 +15,7 @@ ni entrega.
 - Python 3.14.6 de Homebrew, en .venv (creado con /opt/homebrew/bin/python3)
 - NumPy 2.5.5, pytest 9.2.0, pip 26.3
 - VS Code con Python, Pylance y debugpy. Prettier formatea Markdown al guardar.
-- Git en main, sin remoto. Último commit de código: f708bd9.
+- Git en main, sin remoto. Último commit de código: d9939aa.
 - OJO: fuera del .venv, `python3` es el 3.9.6 de Apple
 
 ## Fases
@@ -23,7 +23,7 @@ ni entrega.
 | Fase | Contenido                                                                        | Estado             |
 | ---- | -------------------------------------------------------------------------------- | ------------------ |
 | 0    | Entorno, docs y agente AN                                                        | Hecho (2026-11-15) |
-| 1    | utilidades.py: criterio de parada, dominancia, leer matriz, tabla de iteraciones | En curso (2 de 4)  |
+| 1    | utilidades.py: criterio de parada, dominancia, leer matriz, tabla de iteraciones | Hecho (2026-11-15) |
 | 2    | lu.py: factorización LU y sustituciones                                          | Pendiente          |
 | 3    | iterativos.py: Jacobi y Gauss-Seidel, con dominancia diagonal                    | Pendiente          |
 | 4    | SOR: parámetro w en Gauss-Seidel (w = 1 es Gauss-Seidel)                         | Pendiente          |
@@ -32,18 +32,20 @@ ni entrega.
 
 ## Fase 1: detalle
 
-| Función                                      | Archivo       | Estado         |
-| -------------------------------------------- | ------------- | -------------- |
-| error_maximo(x_nuevo, x_viejo)               | utilidades.py | Hecha, 3 tests |
-| es_diagonal_dominante(A)                     | utilidades.py | Hecha, 5 tests |
-| Leer una matriz y un vector desde la consola | utilidades.py | Pendiente      |
-| Imprimir la tabla de iteraciones             | utilidades.py | Pendiente      |
+| Función                              | Archivo       | Estado          |
+| ------------------------------------ | ------------- | --------------- |
+| error_maximo(x_nuevo, x_viejo)       | utilidades.py | Hecha, 3 tests  |
+| es_diagonal_dominante(A)             | utilidades.py | Hecha, 5 tests  |
+| convertir_fila(texto, n)             | utilidades.py | Hecha, 12 tests |
+| leer_vector(n, mensaje)              | utilidades.py | Hecha, 3 tests  |
+| leer_matriz(n)                       | utilidades.py | Hecha, 4 tests  |
+| imprimir_tabla(historial, decimales) | utilidades.py | Hecha, 7 tests  |
 
-Suite completa: 10 passed [VERIFICADO 2026-11-15].
+Suite completa: 36 passed (34 de utilidades y 2 de entorno) [VERIFICADO 2026-11-15].
 
 ## Próximo paso
 
-Terminar la fase 1 con las dos funciones de entrada y salida. Después, fase 2 (LU).
+Fase 2 (LU): lu.py con la factorización y las sustituciones hacia adelante y hacia atrás.
 El caso de prueba de las fases 2, 3 y 4 está en docs/casos-de-prueba.md: la fase 2 no está bloqueada.
 
 ## Casos de prueba
@@ -84,4 +86,5 @@ Ricardo escribe el método hasta que la suite pasa.
 
 ## Cómo retomar en un chat nuevo
 
-Adjuntar docs/estado.md y docs/decisiones.md. El agente AN los lee solo al iniciar.
+Adjuntar docs/estado.md, docs/decisiones.md y docs/casos-de-prueba.md.
+El agente AN lee los dos primeros solo al iniciar.

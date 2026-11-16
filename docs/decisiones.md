@@ -34,3 +34,21 @@
   inserta líneas; el 2026-11-15 dos ediciones por número de línea cayeron
   en la línea equivocada (arreglo en el commit d6a0077).
 - **Commits en inglés, `type(module): description`, un propósito por commit.**
+- **Lectura por consola en tres funciones.** `convertir_fila` convierte y
+  valida una línea, sin `input()` ni `print()`; `leer_vector` y `leer_matriz`
+  solo piden líneas y reintentan. Por qué: casi todos los tests comparan un
+  texto contra una lista, sin simular la consola.
+- **Entrada con coma o punto decimal, valores separados por espacios; salida
+  con punto.** Por qué: el cuaderno usa coma y los ejercicios se teclean tal
+  cual; el punto es lo nativo de Python.
+- **`nan` e `inf` se rechazan en la entrada.** Por qué: `float()` los acepta,
+  y uno solo en la matriz arruina cualquier método sin avisar.
+- **Historial de iteraciones: lista de tuplas `(k, x, error)`, con
+  `error = None` en k = 0.** Por qué: es lo que recibe `imprimir_tabla` y lo
+  que devolverán Jacobi, Gauss-Seidel y Newton.
+- **Tabla con 6 decimales por defecto; los tests no fijan anchos de columna.**
+  Por qué: es la precisión de docs/casos-de-prueba.md. Los tests comparan los
+  valores de cada línea y exigen que todas midan lo mismo.
+- **Esqueletos con `raise NotImplementedError` después de que el agente
+  escribe los tests.** Por qué: los tests importan arriba del archivo, y sin
+  las funciones no carga ninguno; con los esqueletos fallan uno por uno.
