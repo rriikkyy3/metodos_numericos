@@ -87,12 +87,32 @@ Jacobi:       error 7.140000 en k = 1 y 0.384095 en k = 2
 Calculado con un script y recalculado a mano por el agente, sin fuente
 externa. [VERIFICADO 2026-11-15: iterativos.py lo reproduce]
 
+### SOR desde (0, 0, 0)
+
+```text
+w = 1.2
+Iteración 1 = [3.140000, -3.362400, 8.374262], error 8.374262
+Iteración 2 = [3.047445, -2.257657, 6.729256], error 1.645007
+Con tolerancia 1e-6 se detiene en k = 12
+(error 2.310e-6 en k = 11 y 4.952e-7 en k = 12)
+
+w = 0.5
+Iteración 1 = [1.308333, -1.387917, 3.536496], error 3.536496
+```
+
+Calculado con un script, sin fuente externa. El agente recalculó a mano las
+iteraciones; la parada en k = 12 sale solo del script.
+[VERIFICADO 2026-11-15: iterativos.py lo reproduce]
+
+Con w = 1.2 tarda más que Gauss-Seidel (12 iteraciones contra 5): la matriz
+es muy dominante y w = 1 ya está cerca del óptimo.
+
 ### Notas
 
 - Las fuentes numeran la factorización como "ejemplo 10.1" del libro; la
   numeración puede variar entre ediciones.
-- SOR (fase 4): con w = 1 debe dar las iteraciones de Gauss-Seidel de arriba.
-  Pendiente: un valor calculado a mano con w distinto de 1.
+- SOR (fase 4): con w = 1 da exactamente las iteraciones de Gauss-Seidel de
+  arriba. Los valores con w distinto de 1 están en la sección de SOR.
 
 ## Casos pequeños de LU (fase 2)
 

@@ -15,7 +15,7 @@ ni entrega.
 - Python 3.14.6 de Homebrew, en .venv (creado con /opt/homebrew/bin/python3)
 - NumPy 2.5.5, pytest 9.2.0, pip 26.3
 - VS Code con Python, Pylance y debugpy. Prettier formatea Markdown al guardar.
-- Git en main, sin remoto. Último commit de código: 0456aea.
+- Git en main, sin remoto. Último commit de código: e9c05e7.
 - OJO: fuera del .venv, `python3` es el 3.9.6 de Apple
 
 ## Fases
@@ -26,7 +26,7 @@ ni entrega.
 | 1    | utilidades.py: criterio de parada, dominancia, leer matriz, tabla de iteraciones | Hecho (2026-11-15) |
 | 2    | lu.py: factorización LU y sustituciones                                          | Hecho (2026-11-15) |
 | 3    | iterativos.py: Jacobi y Gauss-Seidel, con dominancia diagonal                    | Hecho (2026-11-15) |
-| 4    | SOR: parámetro w en Gauss-Seidel (w = 1 es Gauss-Seidel)                         | Pendiente          |
+| 4    | SOR: parámetro w en Gauss-Seidel (w = 1 es Gauss-Seidel)                         | Hecho (2026-11-15) |
 | 5    | newton2x2.py: F, jacobiano e inversa 2x2                                         | Pendiente          |
 | 6    | main.py: menú de consola                                                         | Pendiente          |
 
@@ -61,12 +61,17 @@ Variantes: Doolittle y Crout, sin pivoteo. 25 tests en tests/test_lu.py.
 
 Devuelven el historial (k, x, error). 14 tests en tests/test_iterativos.py.
 
-Suite completa: 75 passed (14 de iterativos, 25 de lu, 34 de utilidades y 2 de entorno) [VERIFICADO 2026-11-15].
+## Fase 4: detalle
+
+SOR es el parámetro w de gauss_seidel(A, b, x0, tolerancia, max_iteraciones, w), con w = 1 por defecto.
+Un w fuera del intervalo abierto (0, 2) lanza ValueError. 6 tests más en tests/test_iterativos.py (20 en total).
+
+Suite completa: 81 passed (20 de iterativos, 25 de lu, 34 de utilidades y 2 de entorno) [VERIFICADO 2026-11-15].
 
 ## Próximo paso
 
-Fase 4 (SOR): parámetro w en gauss_seidel, con w = 1 por defecto.
-Antes hace falta un valor calculado a mano con w distinto de 1, sobre el caso de docs/casos-de-prueba.md.
+Fase 5: newton2x2.py con F, el jacobiano y la inversa 2x2.
+El caso de prueba es el de Newton 2x2, en la sección siguiente.
 Pendiente: confirmar con el documento del profesor la variante de LU y si usa pivoteo.
 
 ## Casos de prueba

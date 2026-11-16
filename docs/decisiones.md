@@ -80,3 +80,11 @@
   dividen por ella.
 - **Cada fila del historial guarda una lista propia.** Por qué: si se
   guardara la misma lista, toda la tabla mostraría el último valor.
+- **SOR es el parámetro `w` de `gauss_seidel`, con valor 1 por defecto.**
+  Por qué: w = 1 es Gauss-Seidel, y los tests de la fase 3 siguen valiendo
+  sin tocarlos.
+- **Fórmula de SOR en la forma `(1 - w) * x_anterior + w * x_gs`.** Por qué:
+  con w = 1 da exactamente el valor de Gauss-Seidel. La forma equivalente
+  `x_anterior + w * (x_gs - x_anterior)` puede diferir en el último bit.
+- **Un `w` fuera del intervalo abierto (0, 2) lanza `ValueError`.** Por qué:
+  fuera de ese rango SOR no converge.
