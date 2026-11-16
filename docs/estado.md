@@ -1,0 +1,45 @@
+# Estado del proyecto
+
+Última actualización: 2026-11-15 (UTC-5)
+
+## Qué es
+Proyecto libre de Análisis Numérico: aplicación de consola en Python con
+Factorización LU, Jacobi, Gauss-Seidel (con SOR) y Newton-Raphson para
+sistemas no lineales 2x2. Sin instrucciones del profesor sobre lenguaje
+ni entrega.
+
+## Entorno [VERIFICADO 2026-11-15]
+- Carpeta: ~/DevSu/Dev/AN/metodos_numericos (repos clonados van al lado, en ~/DevSu/Dev/AN)
+- Python 3.14.6 de Homebrew, en .venv (creado con /opt/homebrew/bin/python3)
+- NumPy 2.5.5, pip 26.3
+- VS Code con Python, Pylance y debugpy
+- Git inicializado en main, sin remoto
+- OJO: fuera del .venv, `python3` es el 3.9.6 de Apple
+
+## Fases
+
+| Fase | Contenido | Estado |
+|---|---|---|
+| 0 | Entorno, docs y agente AN | En curso |
+| 1 | utilidades.py: leer matriz, tabla de iteraciones, criterio de parada | Pendiente |
+| 2 | lu.py: factorización LU y sustituciones | Pendiente |
+| 3 | iterativos.py: Jacobi y Gauss-Seidel, con dominancia diagonal | Pendiente |
+| 4 | SOR: parámetro w en Gauss-Seidel (w = 1 es Gauss-Seidel) | Pendiente |
+| 5 | newton2x2.py: F, jacobiano e inversa 2x2 | Pendiente |
+| 6 | main.py: menú de consola | Pendiente |
+
+## Casos de prueba
+- Newton 2x2 (cuaderno, 2026-11-02): x^2 + xy - 10 = 0 ; y + 3xy^2 - 57 = 0,
+  desde (1,5 ; 3,5). F(x0) = (-2,5 ; 1,625). J = [[6,5 ; 1,5], [36,75 ; 32,5]],
+  det = 156,125. Primera iteración: aprox. (2,036 ; 2,844). Solución: (2 ; 3).
+  [VERIFICADO 2026-11-15 contra una guía universitaria con los mismos valores]
+- LU, Jacobi y Gauss-Seidel: pendiente elegir ejercicios de clase.
+
+## Criterios del cuaderno
+- Parada: máximo de |x_i^k - x_i^(k-1)| menor que la tolerancia.
+- Convergencia de Jacobi y Gauss-Seidel: dominancia diagonal
+  (suficiente, no necesaria).
+
+## Agente AN
+En diseño. Patrón del agente Back: edita solo tests/, el código principal
+va como diff para Ricardo.
