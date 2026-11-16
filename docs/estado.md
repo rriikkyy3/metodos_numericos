@@ -15,7 +15,7 @@ ni entrega.
 - Python 3.14.6 de Homebrew, en .venv (creado con /opt/homebrew/bin/python3)
 - NumPy 2.5.5, pytest 9.2.0, pip 26.3
 - VS Code con Python, Pylance y debugpy. Prettier formatea Markdown al guardar.
-- Git en main, sin remoto. Último commit de código: d9939aa.
+- Git en main, sin remoto. Último commit de código: 41be9b1.
 - OJO: fuera del .venv, `python3` es el 3.9.6 de Apple
 
 ## Fases
@@ -24,7 +24,7 @@ ni entrega.
 | ---- | -------------------------------------------------------------------------------- | ------------------ |
 | 0    | Entorno, docs y agente AN                                                        | Hecho (2026-11-15) |
 | 1    | utilidades.py: criterio de parada, dominancia, leer matriz, tabla de iteraciones | Hecho (2026-11-15) |
-| 2    | lu.py: factorización LU y sustituciones                                          | Pendiente          |
+| 2    | lu.py: factorización LU y sustituciones                                          | Hecho (2026-11-15) |
 | 3    | iterativos.py: Jacobi y Gauss-Seidel, con dominancia diagonal                    | Pendiente          |
 | 4    | SOR: parámetro w en Gauss-Seidel (w = 1 es Gauss-Seidel)                         | Pendiente          |
 | 5    | newton2x2.py: F, jacobiano e inversa 2x2                                         | Pendiente          |
@@ -41,12 +41,24 @@ ni entrega.
 | leer_matriz(n)                       | utilidades.py | Hecha, 4 tests  |
 | imprimir_tabla(historial, decimales) | utilidades.py | Hecha, 7 tests  |
 
-Suite completa: 36 passed (34 de utilidades y 2 de entorno) [VERIFICADO 2026-11-15].
+## Fase 2: detalle
+
+| Función                     | Archivo | Estado |
+| --------------------------- | ------- | ------ |
+| factorizar_lu(A, variante)  | lu.py   | Hecha  |
+| sustitucion_adelante(L, b)  | lu.py   | Hecha  |
+| sustitucion_atras(U, d)     | lu.py   | Hecha  |
+| resolver_lu(A, b, variante) | lu.py   | Hecha  |
+
+Variantes: Doolittle y Crout, sin pivoteo. 25 tests en tests/test_lu.py.
+
+Suite completa: 61 passed (25 de lu, 34 de utilidades y 2 de entorno) [VERIFICADO 2026-11-15].
 
 ## Próximo paso
 
-Fase 2 (LU): lu.py con la factorización y las sustituciones hacia adelante y hacia atrás.
-El caso de prueba de las fases 2, 3 y 4 está en docs/casos-de-prueba.md: la fase 2 no está bloqueada.
+Fase 3: iterativos.py con Jacobi y Gauss-Seidel, que devuelven el historial (k, x, error).
+El caso de prueba de las fases 3 y 4 está en docs/casos-de-prueba.md.
+Pendiente: confirmar con el documento del profesor la variante de LU y si usa pivoteo.
 
 ## Casos de prueba
 

@@ -52,3 +52,20 @@
 - **Esqueletos con `raise NotImplementedError` después de que el agente
   escribe los tests.** Por qué: los tests importan arriba del archivo, y sin
   las funciones no carga ninguno; con los esqueletos fallan uno por uno.
+- **LU con dos variantes, Doolittle y Crout, sin pivoteo.** Se elige con
+  `factorizar_lu(A, variante)`. Por qué: falta confirmar cuál usa el
+  profesor, y así sirven las dos. El pivoteo queda fuera hasta ver su
+  documento.
+- **LU por fórmulas directas, no por eliminación con multiplicadores.**
+  Por qué: la misma estructura sirve para las dos variantes. El resultado
+  es el de Chapra: el multiplicador f21 es l21.
+- **Cualquier pivote cero lanza `ValueError`, también el último, y se
+  compara con `== 0`.** Por qué: la matriz es singular y sin pivoteo no hay
+  cómo seguir. Una tolerancia obligaría a justificar un eps que depende de
+  la escala. Un pivote pequeño pero no nulo pasa y pierde precisión.
+- **Las sustituciones dividen siempre por la diagonal.** Por qué: así
+  sirven para Doolittle y para Crout sin saber cuál es.
+- **Desde las funciones de lectura, los métodos los entrega Claude por
+  bloques; Ricardo los pega y corre la suite.** Decisión de Ricardo. Cambia
+  quién escribe el método en "Agente AN con el patrón de Back" y en "Tests
+  primero"; el resto de ese flujo sigue igual.

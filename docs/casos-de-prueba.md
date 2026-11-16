@@ -38,6 +38,22 @@ U = [[3.0, -0.1,        -0.2],
 - OJO: ese f32 es el del libro, con el divisor redondeado a 7.00333. Con
   todos los decimales es -0.02712994, el valor de L. En los tests va el de L.
 
+### Factorización LU (Crout, sin pivoteo)
+
+```text
+L = [[3.0,  0.0,         0.0],
+     [0.1,  7.00333333,  0.0],
+     [0.3, -0.19,       10.01204188]]
+U = [[1.0, -0.03333333, -0.06666667],
+     [0.0,  1.0,        -0.04188482],
+     [0.0,  0.0,         1.0]]
+```
+
+- Sustitución hacia adelante (L d = b): d = [2.61666667, -2.79319372, 7.0]
+- Sustitución hacia atrás (U x = d): da la solución exacta.
+- Calculado con un script y recalculado a mano por el agente, sin fuente
+  externa. [VERIFICADO 2026-11-15: lu.py lo reproduce con tolerancia 1e-8]
+
 ### Dominancia diagonal
 
 Cumple en sentido estricto: 3 > 0.3 ; 7 > 0.4 ; 10 > 0.5.
@@ -64,3 +80,21 @@ Calculado a mano, sin fuente externa.
   numeración puede variar entre ediciones.
 - SOR (fase 4): con w = 1 debe dar las iteraciones de Gauss-Seidel de arriba.
   Pendiente: un valor calculado a mano con w distinto de 1.
+
+## Casos pequeños de LU (fase 2)
+
+Calculados a mano, sin fuente externa. Todos los valores son exactos.
+
+```text
+A = [[4, 3], [6, 3]]
+Doolittle: L = [[1, 0], [1.5, 1]],  U = [[4, 3], [0, -1.5]]
+Crout:     L = [[4, 0], [6, -1.5]], U = [[1, 0.75], [0, 1]]
+```
+
+Matrices con pivote cero, que deben dar ValueError en las dos variantes:
+
+```text
+Primer pivote:  [[0, 1], [1, 1]]
+Segundo pivote: [[1, 1, 1], [1, 1, 2], [1, 2, 3]]
+Último pivote:  [[1, 1], [1, 1]]
+```
