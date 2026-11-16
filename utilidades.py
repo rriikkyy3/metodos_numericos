@@ -1,3 +1,6 @@
+import math
+
+
 def error_maximo(x_nuevo, x_viejo):
     """Criterio de parada: maximo de |x_nuevo[i] - x_viejo[i]|."""
     mayor = 0.0
@@ -20,3 +23,32 @@ def es_diagonal_dominante(A):
         if diagonal <= suma:
             return False
     return True
+
+
+def convertir_fila(texto, n):
+    partes = texto.replace(",", ".").split()
+    if len(partes) != n:
+        raise ValueError(f"Se esperaban {n} valores y llegaron {len(partes)}.")
+    fila = []
+    for parte in partes:
+        valor = float(parte)
+        if not math.isfinite(valor):
+            raise ValueError(f"'{parte}' no es un número finito.")
+        fila.append(valor)
+    return fila
+
+
+def leer_vector(n, mensaje="Valores: "):
+    while True:
+        try:
+            return convertir_fila(input(mensaje), n)
+        except ValueError:
+            print(f"Entrada inválida. Escribe {n} números separados por espacios.")
+
+
+def leer_matriz(n):
+    matriz = []
+    for i in range(n):
+        fila = leer_vector(n, f"Fila {i + 1}: ")
+        matriz.append(fila)
+    return matriz
