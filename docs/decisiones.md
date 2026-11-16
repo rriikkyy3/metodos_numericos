@@ -98,3 +98,18 @@
 - **Jacobiano analítico e inversa 2x2 por la fórmula del determinante.**
   Por qué: es el procedimiento del cuaderno. Un determinante cero lanza
   `ValueError`.
+- **Menú con cuatro opciones: LU, Jacobi, Gauss-Seidel / SOR y Newton 2x2.**
+  Newton usa el sistema del cuaderno. Por qué: el menú une lo que ya está
+  probado y no contiene ningún cálculo.
+- **Orden fijo de preguntas y cuatro textos fijos en la salida:**
+  `Convergió`, `No convergió`, `diagonal dominante` y `Error:`. Por qué: los
+  tests de punta a punta simulan lo que teclea el usuario y necesitan algo
+  estable. El resto del texto del menú es libre.
+- **Enter acepta los valores por defecto: tolerancia 1e-6, 100 iteraciones y
+  w = 1.** Por qué: son los valores habituales y ahorran teclear.
+- **Los `ValueError` de los métodos se muestran como `Error:` y se vuelve al
+  menú.** Por qué: el programa no debe caerse por un pivote cero, un w
+  inválido o un jacobiano singular.
+- **Método de trabajo: los tests de cada módulo se escriben y se confirman
+  antes que el código (test-first por módulo).** No es el ciclo corto
+  rojo-verde-refactor de TDD: no hay paso de refactorización.

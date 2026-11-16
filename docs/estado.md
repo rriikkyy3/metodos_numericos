@@ -15,7 +15,7 @@ ni entrega.
 - Python 3.14.6 de Homebrew, en .venv (creado con /opt/homebrew/bin/python3)
 - NumPy 2.5.5, pytest 9.2.0, pip 26.3
 - VS Code con Python, Pylance y debugpy. Prettier formatea Markdown al guardar.
-- Git en main, sin remoto. Último commit de código: 9a11a9e.
+- Git en main, sin remoto. Último commit de código: 455619c.
 - OJO: fuera del .venv, `python3` es el 3.9.6 de Apple
 
 ## Fases
@@ -28,7 +28,7 @@ ni entrega.
 | 3    | iterativos.py: Jacobi y Gauss-Seidel, con dominancia diagonal                    | Hecho (2026-11-15) |
 | 4    | SOR: parámetro w en Gauss-Seidel (w = 1 es Gauss-Seidel)                         | Hecho (2026-11-15) |
 | 5    | newton2x2.py: F, jacobiano e inversa 2x2                                         | Hecho (2026-11-15) |
-| 6    | main.py: menú de consola                                                         | Pendiente          |
+| 6    | main.py: menú de consola                                                         | Hecho (2026-11-15) |
 
 ## Fase 1: detalle
 
@@ -77,12 +77,23 @@ Un w fuera del intervalo abierto (0, 2) lanza ValueError. 6 tests más en tests/
 
 F y J son funciones de Python de (x, y). Devuelve el historial (k, x, error). 20 tests en tests/test_newton2x2.py.
 
-Suite completa: 101 passed (20 de newton2x2, 20 de iterativos, 25 de lu, 34 de utilidades y 2 de entorno) [VERIFICADO 2026-11-15].
+## Fase 6: detalle
+
+| Función                                   | Archivo       | Estado          |
+| ----------------------------------------- | ------------- | --------------- |
+| leer_numero(mensaje, por_defecto)         | utilidades.py | Hecha, 6 tests  |
+| leer_entero(mensaje, minimo, por_defecto) | utilidades.py | Hecha, 4 tests  |
+| imprimir_matriz(M, decimales)             | utilidades.py | Hecha, 7 tests  |
+| main() y las cuatro opciones del menú     | main.py       | Hecha, 13 tests |
+
+El programa se ejecuta con `.venv/bin/python main.py`.
+
+Suite completa: 131 passed (13 de main, 20 de newton2x2, 20 de iterativos, 25 de lu, 51 de utilidades y 2 de entorno) [VERIFICADO 2026-11-15].
 
 ## Próximo paso
 
-Fase 6: main.py con el menú de consola, que une la lectura, los métodos y la tabla.
-El menú avisa si la matriz no es diagonal dominante antes de Jacobi, Gauss-Seidel o SOR.
+Las seis fases están hechas. Falta cotejar el proyecto con el documento del profesor
+y preparar la sustentación.
 Pendiente: confirmar con el documento del profesor la variante de LU y si usa pivoteo.
 
 ## Casos de prueba
