@@ -38,12 +38,16 @@ def convertir_fila(texto, n):
     return fila
 
 
-def leer_vector(n, mensaje="Valores: "):
+def leer_vector(n, mensaje="Valores: ", por_defecto=None):
+    ejemplo = " ".join(str(i + 1) for i in range(n))
     while True:
+        texto = input(mensaje)
+        if texto.strip() == "" and por_defecto is not None:
+            return [float(v) for v in por_defecto]
         try:
-            return convertir_fila(input(mensaje), n)
+            return convertir_fila(texto, n)
         except ValueError:
-            print(f"Entrada inválida. Escribe {n} números separados por espacios.")
+            print(f"Entrada inválida. Escribe {n} números en una línea, por ejemplo: {ejemplo}")
 
 
 def leer_matriz(n):
@@ -53,23 +57,41 @@ def leer_matriz(n):
         matriz.append(fila)
     return matriz
 
+def _formatear(valor, decimales):
+    if abs(valor) >= 1e6:
+        return f"{valor:.{decimales}e}"
+    return f"{valor:.{decimales}f}"
+
+
+def _imprimir_filas(filas):
+    columnas = len(filas[0])
+    anchos = []
+    for j in range(columnas):
+        anchos.append(max(len(fila[j]) for fila in filas) + 2)
+    for fila in filas:
+        linea = ""
+        for j in range(columnas):
+            linea += fila[j].rjust(anchos[j])
+        print(linea)
+
+
 def imprimir_tabla(historial, decimales=6):
     n = len(historial[0][1])
-    ancho = decimales + 8
-    linea = "k".rjust(4)
+    encabezado = ["k"]
     for i in range(n):
-        linea += ("x" + str(i + 1)).rjust(ancho)
-    linea += "error".rjust(ancho)
-    print(linea)
+        encabezado.append("x" + str(i + 1))
+    encabezado.append("error")
+    filas = [encabezado]
     for k, x, error in historial:
-        linea = str(k).rjust(4)
+        fila = [str(k)]
         for valor in x:
-            linea += f"{valor:.{decimales}f}".rjust(ancho)
+            fila.append(_formatear(valor, decimales))
         if error is None:
-            linea += "-".rjust(ancho)
+            fila.append("-")
         else:
-            linea += f"{error:.{decimales}f}".rjust(ancho)
-        print(linea)
+            fila.append(_formatear(error, decimales))
+        filas.append(fila)
+    _imprimir_filas(filas)
 
 
 def leer_numero(mensaje, por_defecto=None):
@@ -98,9 +120,7 @@ def leer_entero(mensaje, minimo=1, por_defecto=None):
 
 
 def imprimir_matriz(M, decimales=6):
-    ancho = decimales + 8
+    filas = []
     for fila in M:
-        linea = ""
-        for valor in fila:
-            linea += f"{valor:.{decimales}f}".rjust(ancho)
-        print(linea)
+        filas.append([_formatear(valor, decimales) for valor in fila])
+    _imprimir_filas(filas)

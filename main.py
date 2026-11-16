@@ -14,7 +14,8 @@ from utilidades import (
 
 def leer_sistema():
     n = leer_entero("Tamaño del sistema (n): ")
-    print(f"Matriz A: {n} filas de {n} valores separados por espacios.")
+    print(f"Matriz A: {n} filas. Cada fila son {n} números en una línea,")
+    print("separados por espacios, con coma o punto decimal.")
     A = leer_matriz(n)
     b = leer_vector(n, "Vector b: ")
     return n, A, b
@@ -63,7 +64,7 @@ def opcion_lu():
 
 def opcion_jacobi():
     n, A, b = leer_sistema()
-    x0 = leer_vector(n, "Vector inicial x0: ")
+    x0 = leer_vector(n, "Vector inicial x0 (Enter = ceros): ", [0.0] * n)
     tolerancia, max_iteraciones = leer_parada()
     avisar_dominancia(A)
     historial = jacobi(A, b, x0, tolerancia, max_iteraciones)
@@ -72,7 +73,7 @@ def opcion_jacobi():
 
 def opcion_gauss_seidel():
     n, A, b = leer_sistema()
-    x0 = leer_vector(n, "Vector inicial x0: ")
+    x0 = leer_vector(n, "Vector inicial x0 (Enter = ceros): ", [0.0] * n)
     tolerancia, max_iteraciones = leer_parada()
     w = leer_numero("w de SOR (Enter = 1, Gauss-Seidel): ", 1)
     avisar_dominancia(A)
