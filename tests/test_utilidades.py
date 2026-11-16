@@ -7,8 +7,11 @@ from utilidades import (
     convertir_fila,
     error_maximo,
     es_diagonal_dominante,
+    imprimir_matriz,
     imprimir_tabla,
+    leer_entero,
     leer_matriz,
+    leer_numero,
     leer_vector,
 )
 
@@ -261,3 +264,135 @@ def test_imprimir_tabla_alineada_con_k_de_dos_digitos(capsys):
     assert len(lineas) == 12
     assert len({len(linea) for linea in lineas}) == 1
     assert lineas[-1].split()[0] == "10"
+
+
+# leer_numero.
+def test_leer_numero_coma_decimal(monkeypatch):
+    llamadas = _simular_input(monkeypatch, ["2,5"])
+    valor = leer_numero("Valor: ")
+    assert valor == pytest.approx(2.5, abs=1e-12)
+    assert type(valor) is float
+    assert len(llamadas) == 1
+
+
+def test_leer_numero_punto_decimal(monkeypatch):
+    llamadas = _simular_input(monkeypatch, ["2.5"])
+    assert leer_numero("Valor: ") == pytest.approx(2.5, abs=1e-12)
+    assert len(llamadas) == 1
+
+
+def test_leer_numero_negativo(monkeypatch):
+    _simular_input(monkeypatch, ["-0,1"])
+    assert leer_numero("Valor: ") == pytest.approx(-0.1, abs=1e-12)
+
+
+def test_leer_numero_devuelve_float_nativo(monkeypatch):
+    _simular_input(monkeypatch, ["4"])
+    valor = leer_numero("Valor: ")
+    assert valor == pytest.approx(4.0, abs=1e-12)
+    assert type(valor) is float
+
+
+def test_leer_numero_reintenta_tras_invalidos(monkeypatch, capsys):
+    llamadas = _simular_input(monkeypatch, ["abc", "1 2", "nan", "inf", "", "   ", "2,5"])
+    assert leer_numero("Valor: ") == pytest.approx(2.5, abs=1e-12)
+    assert len(llamadas) == 7
+    assert capsys.readouterr().out != ""
+
+
+def test_leer_numero_vacia_con_por_defecto(monkeypatch):
+    for linea in ["", "   "]:
+        llamadas = _simular_input(monkeypatch, [linea])
+        valor = leer_numero("Valor: ", por_defecto=1)
+        assert valor == pytest.approx(1.0, abs=1e-12)
+        assert type(valor) is float
+        assert len(llamadas) == 1
+
+
+# leer_entero.
+def test_leer_entero_valido(monkeypatch):
+    llamadas = _simular_input(monkeypatch, ["3"])
+    valor = leer_entero("n: ")
+    assert valor == 3
+    assert type(valor) is int
+    assert len(llamadas) == 1
+
+
+def test_leer_entero_reintenta_tras_invalidos(monkeypatch, capsys):
+    # "0" es invalido porque minimo vale 1 por defecto.
+    llamadas = _simular_input(monkeypatch, ["abc", "2,5", "3.0", "0", "", "3"])
+    assert leer_entero("n: ") == 3
+    assert len(llamadas) == 6
+    assert capsys.readouterr().out != ""
+
+
+def test_leer_entero_minimo_0_acepta_0(monkeypatch):
+    llamadas = _simular_input(monkeypatch, ["0"])
+    valor = leer_entero("n: ", minimo=0)
+    assert valor == 0
+    assert type(valor) is int
+    assert len(llamadas) == 1
+
+
+def test_leer_entero_vacia_con_por_defecto(monkeypatch):
+    llamadas = _simular_input(monkeypatch, [""])
+    valor = leer_entero("n: ", por_defecto=100)
+    assert valor == 100
+    assert type(valor) is int
+    assert len(llamadas) == 1
+
+
+# imprimir_matriz. L de Doolittle del sistema de Chapra (docs/casos-de-prueba.md).
+L_DOOLITTLE_CHAPRA = [[1.0, 0.0, 0.0], [0.03333333, 1.0, 0.0], [0.1, -0.02712994, 1.0]]
+
+MATRIZ_L_DOOLITTLE = [
+    ["1.000000", "0.000000", "0.000000"],
+    ["0.033333", "1.000000", "0.000000"],
+    ["0.100000", "-0.027130", "1.000000"],
+]
+
+
+def test_imprimir_matriz_L_doolittle_chapra(capsys):
+    imprimir_matriz(L_DOOLITTLE_CHAPRA)
+    assert [linea.split() for linea in _lineas_impresas(capsys)] == MATRIZ_L_DOOLITTLE
+
+
+def test_imprimir_matriz_numero_de_lineas(capsys):
+    imprimir_matriz(L_DOOLITTLE_CHAPRA)
+    assert len(_lineas_impresas(capsys)) == 3
+
+
+def test_imprimir_matriz_lineas_misma_longitud(capsys):
+    imprimir_matriz(L_DOOLITTLE_CHAPRA)
+    assert len({len(linea) for linea in _lineas_impresas(capsys)}) == 1
+
+
+def test_imprimir_matriz_2_decimales(capsys):
+    A = [[3.0, -0.1, -0.2], [0.1, 7.0, -0.3], [0.3, -0.2, 10.0]]
+    imprimir_matriz(A, decimales=2)
+    lineas = _lineas_impresas(capsys)
+    assert [linea.split() for linea in lineas] == [
+        ["3.00", "-0.10", "-0.20"],
+        ["0.10", "7.00", "-0.30"],
+        ["0.30", "-0.20", "10.00"],
+    ]
+    assert len({len(linea) for linea in lineas}) == 1
+
+
+def test_imprimir_matriz_acepta_arreglo_numpy(capsys):
+    imprimir_matriz(np.array(L_DOOLITTLE_CHAPRA))
+    assert [linea.split() for linea in _lineas_impresas(capsys)] == MATRIZ_L_DOOLITTLE
+
+
+def test_imprimir_matriz_una_fila(capsys):
+    # b de Chapra como matriz de una fila.
+    imprimir_matriz([[7.85, -19.3, 71.4]])
+    assert [linea.split() for linea in _lineas_impresas(capsys)] == [
+        ["7.850000", "-19.300000", "71.400000"],
+    ]
+
+
+def test_imprimir_matriz_devuelve_none_sin_input(monkeypatch):
+    llamadas = _simular_input(monkeypatch, [])
+    assert imprimir_matriz(L_DOOLITTLE_CHAPRA) is None
+    assert llamadas == []
