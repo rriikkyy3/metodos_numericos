@@ -1,0 +1,43 @@
+from utilidades import error_maximo
+
+
+def _revisar_diagonal(A):
+    for i in range(len(A)):
+        if A[i][i] == 0:
+            raise ValueError(f"Cero en la diagonal, fila {i + 1}.")
+
+
+def jacobi(A, b, x0, tolerancia, max_iteraciones=100):
+    _revisar_diagonal(A)
+    n = len(b)
+    x = [float(v) for v in x0]
+    historial = [(0, x, None)]
+    for k in range(1, max_iteraciones + 1):
+        x_nuevo = [0.0] * n
+        for i in range(n):
+            suma = sum(A[i][j] * x[j] for j in range(n) if j != i)
+            x_nuevo[i] = float((b[i] - suma) / A[i][i])
+        error = float(error_maximo(x_nuevo, x))
+        historial.append((k, x_nuevo, error))
+        if error < tolerancia:
+            break
+        x = x_nuevo
+    return historial
+
+
+def gauss_seidel(A, b, x0, tolerancia, max_iteraciones=100):
+    _revisar_diagonal(A)
+    n = len(b)
+    x = [float(v) for v in x0]
+    historial = [(0, x, None)]
+    for k in range(1, max_iteraciones + 1):
+        x_nuevo = list(x)
+        for i in range(n):
+            suma = sum(A[i][j] * x_nuevo[j] for j in range(n) if j != i)
+            x_nuevo[i] = float((b[i] - suma) / A[i][i])
+        error = float(error_maximo(x_nuevo, x))
+        historial.append((k, x_nuevo, error))
+        if error < tolerancia:
+            break
+        x = x_nuevo
+    return historial
