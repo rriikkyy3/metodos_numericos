@@ -70,3 +70,37 @@ def imprimir_tabla(historial, decimales=6):
         else:
             linea += f"{error:.{decimales}f}".rjust(ancho)
         print(linea)
+
+
+def leer_numero(mensaje, por_defecto=None):
+    while True:
+        texto = input(mensaje)
+        if texto.strip() == "" and por_defecto is not None:
+            return float(por_defecto)
+        try:
+            return convertir_fila(texto, 1)[0]
+        except ValueError:
+            print("Entrada inválida. Escribe un número.")
+
+
+def leer_entero(mensaje, minimo=1, por_defecto=None):
+    while True:
+        texto = input(mensaje)
+        if texto.strip() == "" and por_defecto is not None:
+            return int(por_defecto)
+        try:
+            valor = int(texto)
+            if valor >= minimo:
+                return valor
+        except ValueError:
+            pass
+        print(f"Entrada inválida. Escribe un entero mayor o igual que {minimo}.")
+
+
+def imprimir_matriz(M, decimales=6):
+    ancho = decimales + 8
+    for fila in M:
+        linea = ""
+        for valor in fila:
+            linea += f"{valor:.{decimales}f}".rjust(ancho)
+        print(linea)
