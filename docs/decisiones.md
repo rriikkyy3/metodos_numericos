@@ -69,3 +69,14 @@
   bloques; Ricardo los pega y corre la suite.** Decisión de Ricardo. Cambia
   quién escribe el método en "Agente AN con el patrón de Back" y en "Tests
   primero"; el resto de ese flujo sigue igual.
+- **Jacobi y Gauss-Seidel devuelven el historial y no lanzan error si no
+  convergen.** Por qué: el menú puede mostrar la tabla y avisar; quien llama
+  compara el último error con la tolerancia.
+- **La dominancia diagonal no se comprueba dentro de los métodos.** Por qué:
+  es suficiente, no necesaria. La avisará el menú con `es_diagonal_dominante`.
+- **Parada estricta: error menor que la tolerancia.** Por qué: es el
+  criterio del cuaderno. Un test con el error igual a la tolerancia lo fija.
+- **Un cero en la diagonal lanza `ValueError`.** Por qué: los dos métodos
+  dividen por ella.
+- **Cada fila del historial guarda una lista propia.** Por qué: si se
+  guardara la misma lista, toda la tabla mostraría el último valor.

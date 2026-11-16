@@ -70,9 +70,22 @@ Iteración 2 = [2.990557, -2.499625, 7.000291]
 
 ```text
 Iteración 1 = [2.616667, -2.757143, 7.140000]
+Iteración 2 = [3.000762, -2.488524, 7.006357]
 ```
 
 Calculado a mano, sin fuente externa.
+
+### Errores y parada con tolerancia 1e-6, desde (0, 0, 0)
+
+```text
+Gauss-Seidel: error 7.005610 en k = 1 y 0.373890 en k = 2
+              se detiene en k = 5 (error 3.5e-7)
+Jacobi:       error 7.140000 en k = 1 y 0.384095 en k = 2
+              se detiene en k = 7 (error 8.7e-8; en k = 6 es 1.27e-6)
+```
+
+Calculado con un script y recalculado a mano por el agente, sin fuente
+externa. [VERIFICADO 2026-11-15: iterativos.py lo reproduce]
 
 ### Notas
 
