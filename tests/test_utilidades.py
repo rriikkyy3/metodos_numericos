@@ -7,6 +7,7 @@ from utilidades import (
     convertir_fila,
     error_maximo,
     es_diagonal_dominante,
+    imprimir_tabla,
     leer_matriz,
     leer_vector,
 )
@@ -188,3 +189,75 @@ def test_leer_vector_3_chapra(monkeypatch):
     llamadas = _simular_input(monkeypatch, ["7,85 -19,3 71,4"])
     assert leer_vector(3) == pytest.approx([7.85, -19.3, 71.4], abs=1e-12)
     assert len(llamadas) == 1
+
+
+# Tabla de iteraciones. Gauss-Seidel 3x3 de Chapra (docs/casos-de-prueba.md);
+# errores recalculados a mano: 7.005610 y 0.373890.
+HISTORIAL_CHAPRA = [
+    (0, [0, 0, 0], None),
+    (1, [2.616667, -2.794524, 7.005610], 7.005610),
+    (2, [2.990557, -2.499625, 7.000291], 0.373890),
+]
+
+TABLA_CHAPRA = [
+    ["k", "x1", "x2", "x3", "error"],
+    ["0", "0.000000", "0.000000", "0.000000", "-"],
+    ["1", "2.616667", "-2.794524", "7.005610", "7.005610"],
+    ["2", "2.990557", "-2.499625", "7.000291", "0.373890"],
+]
+
+
+def _lineas_impresas(capsys):
+    return capsys.readouterr().out.splitlines()
+
+
+def test_imprimir_tabla_gauss_seidel_chapra(capsys):
+    imprimir_tabla(HISTORIAL_CHAPRA)
+    assert [linea.split() for linea in _lineas_impresas(capsys)] == TABLA_CHAPRA
+
+
+def test_imprimir_tabla_numero_de_lineas(capsys):
+    imprimir_tabla(HISTORIAL_CHAPRA)
+    assert len(_lineas_impresas(capsys)) == 1 + len(HISTORIAL_CHAPRA)
+
+
+def test_imprimir_tabla_lineas_misma_longitud(capsys):
+    imprimir_tabla(HISTORIAL_CHAPRA)
+    assert len({len(linea) for linea in _lineas_impresas(capsys)}) == 1
+
+
+# Newton 2x2 (docs/estado.md): k = 1 en (2.03603 ; 2.84388), error 0.65612.
+def test_imprimir_tabla_newton_5_decimales(capsys):
+    historial = [
+        (0, [1.5, 3.5], None),
+        (1, [2.03603, 2.84388], 0.65612),
+    ]
+    imprimir_tabla(historial, decimales=5)
+    assert [linea.split() for linea in _lineas_impresas(capsys)] == [
+        ["k", "x1", "x2", "error"],
+        ["0", "1.50000", "3.50000", "-"],
+        ["1", "2.03603", "2.84388", "0.65612"],
+    ]
+
+
+def test_imprimir_tabla_acepta_arreglos_numpy(capsys):
+    historial = [(k, np.array(x, dtype=float), error) for k, x, error in HISTORIAL_CHAPRA]
+    imprimir_tabla(historial)
+    assert [linea.split() for linea in _lineas_impresas(capsys)] == TABLA_CHAPRA
+
+
+def test_imprimir_tabla_devuelve_none_sin_input(monkeypatch):
+    llamadas = _simular_input(monkeypatch, [])
+    assert imprimir_tabla(HISTORIAL_CHAPRA) is None
+    assert llamadas == []
+
+
+def test_imprimir_tabla_alineada_con_k_de_dos_digitos(capsys):
+    # Valores arbitrarios: solo importa la alineacion.
+    historial = [(0, [0.0, 0.0], None)]
+    historial += [(k, [k * 0.5, -k * 1.25], 1.0 / k) for k in range(1, 11)]
+    imprimir_tabla(historial)
+    lineas = _lineas_impresas(capsys)
+    assert len(lineas) == 12
+    assert len({len(linea) for linea in lineas}) == 1
+    assert lineas[-1].split()[0] == "10"
