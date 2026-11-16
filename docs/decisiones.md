@@ -113,3 +113,19 @@
 - **Método de trabajo: los tests de cada módulo se escriben y se confirman
   antes que el código (test-first por módulo).** No es el ciclo corto
   rojo-verde-refactor de TDD: no hay paso de refactorización.
+
+## 2026-11-16
+
+- **Ancho de columna calculado a partir del contenido, en tablas y
+  matrices.** Por qué: con el ancho fijo, un valor de 6 cifras enteras o más
+  pegaba las columnas. Se vio al probar el menú con una matriz singular, que
+  hace divergir a Jacobi.
+- **Notación científica desde 1e6 en valor absoluto.** Por qué: una
+  iteración divergente llega a números de decenas de cifras y la tabla no
+  cabría en la pantalla.
+- **Enter en x0 da el vector de ceros en Jacobi y Gauss-Seidel, pero no en
+  Newton.** Por qué: es el punto de partida habitual; en Newton, (0, 0) hace
+  singular el jacobiano del cuaderno.
+- **Los avisos de entrada inválida muestran un ejemplo con la cantidad de
+  números pedida.** Por qué: al probar el menú, el aviso sin ejemplo no
+  bastó para saber cómo teclear una fila.
