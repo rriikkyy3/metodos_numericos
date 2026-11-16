@@ -25,7 +25,9 @@ def jacobi(A, b, x0, tolerancia, max_iteraciones=100):
     return historial
 
 
-def gauss_seidel(A, b, x0, tolerancia, max_iteraciones=100):
+def gauss_seidel(A, b, x0, tolerancia, max_iteraciones=100, w=1):
+    if w <= 0 or w >= 2:
+        raise ValueError(f"w debe estar entre 0 y 2, sin incluirlos: {w}")
     _revisar_diagonal(A)
     n = len(b)
     x = [float(v) for v in x0]
@@ -34,7 +36,8 @@ def gauss_seidel(A, b, x0, tolerancia, max_iteraciones=100):
         x_nuevo = list(x)
         for i in range(n):
             suma = sum(A[i][j] * x_nuevo[j] for j in range(n) if j != i)
-            x_nuevo[i] = float((b[i] - suma) / A[i][i])
+            x_gs = (b[i] - suma) / A[i][i]
+            x_nuevo[i] = float((1 - w) * x[i] + w * x_gs)
         error = float(error_maximo(x_nuevo, x))
         historial.append((k, x_nuevo, error))
         if error < tolerancia:
