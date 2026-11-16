@@ -11,24 +11,24 @@ ni entrega.
 
 ## Entorno [VERIFICADO 2026-11-15]
 
-- NumPy 2.5.5, pytest 9.2.0, pip 26.3
+- Carpeta: ~/DevSu/Dev/AN/metodos_numericos (repos clonados van al lado, en ~/DevSu/Dev/AN)
 - Python 3.14.6 de Homebrew, en .venv (creado con /opt/homebrew/bin/python3)
-- NumPy 2.5.5, pip 26.3
+- NumPy 2.5.5, pytest 9.2.0, pip 26.3
 - VS Code con Python, Pylance y debugpy
 - Git inicializado en main, sin remoto
 - OJO: fuera del .venv, `python3` es el 3.9.6 de Apple
 
 ## Fases
 
-| 0   | Entorno, docs y agente AN                                            | Hecho (2026-11-15) |
-| --- | -------------------------------------------------------------------- | ------------------ |
-| 0   | Entorno, docs y agente AN                                            | En curso           |
-| 1   | utilidades.py: leer matriz, tabla de iteraciones, criterio de parada | Pendiente          |
-| 2   | lu.py: factorización LU y sustituciones                              | Pendiente          |
-| 3   | iterativos.py: Jacobi y Gauss-Seidel, con dominancia diagonal        | Pendiente          |
-| 4   | SOR: parámetro w en Gauss-Seidel (w = 1 es Gauss-Seidel)             | Pendiente          |
-| 5   | newton2x2.py: F, jacobiano e inversa 2x2                             | Pendiente          |
-| 6   | main.py: menú de consola                                             | Pendiente          |
+| Fase | Contenido                                                            | Estado             |
+| ---- | -------------------------------------------------------------------- | ------------------ |
+| 0    | Entorno, docs y agente AN                                            | Hecho (2026-11-15) |
+| 1    | utilidades.py: leer matriz, tabla de iteraciones, criterio de parada | Pendiente          |
+| 2    | lu.py: factorización LU y sustituciones                              | Pendiente          |
+| 3    | iterativos.py: Jacobi y Gauss-Seidel, con dominancia diagonal        | Pendiente          |
+| 4    | SOR: parámetro w en Gauss-Seidel (w = 1 es Gauss-Seidel)             | Pendiente          |
+| 5    | newton2x2.py: F, jacobiano e inversa 2x2                             | Pendiente          |
+| 6    | main.py: menú de consola                                             | Pendiente          |
 
 ## Casos de prueba
 
