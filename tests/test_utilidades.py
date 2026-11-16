@@ -396,3 +396,112 @@ def test_imprimir_matriz_devuelve_none_sin_input(monkeypatch):
     llamadas = _simular_input(monkeypatch, [])
     assert imprimir_matriz(L_DOOLITTLE_CHAPRA) is None
     assert llamadas == []
+
+
+# Valores grandes. Jacobi divergente con A = [[1, 2, 3]] * 3, b = x0 = [1, 2, 3].
+# Forma cerrada: s = x + 2y + 3z cumple s' = 6 - 2s, de donde
+# x_k = -3 - k + 4(-2)^k ; y_k = 2(-2)^k ; z_k = 3 + (k - 4 + 4(-2)^k) / 3.
+# k = 15: [-131090, -65536, -43684], error 196609.
+# k = 18: [1048555, 524288, 349533], error 1572863.
+def _historial_divergente():
+    # Importado aqui para que un fallo de iterativos.py solo afecte a estos tests.
+    from iterativos import jacobi
+
+    return jacobi([[1, 2, 3], [1, 2, 3], [1, 2, 3]], [1, 2, 3], [1, 2, 3], 1e-6, max_iteraciones=20)
+
+
+def test_imprimir_tabla_valores_grandes_5_tokens_por_linea(capsys):
+    imprimir_tabla(_historial_divergente())
+    lineas = _lineas_impresas(capsys)
+    assert len(lineas) == 22
+    assert all(len(linea.split()) == 5 for linea in lineas)
+
+
+def test_imprimir_tabla_fila_6_cifras_negativa(capsys):
+    # "-131090.000000" mide 14 caracteres: con ancho fijo se pegaba a k.
+    imprimir_tabla(_historial_divergente())
+    lineas = _lineas_impresas(capsys)
+    assert lineas[1 + 15].split() == [
+        "15", "-131090.000000", "-65536.000000", "-43684.000000", "196609.000000",
+    ]
+
+
+def test_imprimir_tabla_notacion_cientifica(capsys):
+    imprimir_tabla(_historial_divergente())
+    lineas = _lineas_impresas(capsys)
+    assert lineas[1 + 18].split() == [
+        "18", "1.048555e+06", "524288.000000", "349533.000000", "1.572863e+06",
+    ]
+
+
+def test_imprimir_tabla_valores_grandes_misma_longitud(capsys):
+    imprimir_tabla(_historial_divergente())
+    assert len({len(linea) for linea in _lineas_impresas(capsys)}) == 1
+
+
+def test_imprimir_tabla_inf_y_nan(capsys):
+    inf, nan = float("inf"), float("nan")
+    historial = [
+        (0, [1.0, 2.0, 3.0], None),
+        (1, [inf, -inf, nan], inf),
+        (2, [nan, 1.0, -2.0], nan),
+    ]
+    imprimir_tabla(historial)
+    lineas = _lineas_impresas(capsys)
+    assert len(lineas) == 4
+    assert all(len(linea.split()) == 5 for linea in lineas)
+    assert len({len(linea) for linea in lineas}) == 1
+
+
+MATRIZ_GRANDE = [[1.0, -0.02713, 2.5], [-131090.0, 1048555.0, 0.1]]
+
+
+def test_imprimir_matriz_valores_grandes(capsys):
+    imprimir_matriz(MATRIZ_GRANDE)
+    assert [linea.split() for linea in _lineas_impresas(capsys)] == [
+        ["1.000000", "-0.027130", "2.500000"],
+        ["-131090.000000", "1.048555e+06", "0.100000"],
+    ]
+
+
+def test_imprimir_matriz_valores_grandes_misma_longitud(capsys):
+    imprimir_matriz(MATRIZ_GRANDE)
+    lineas = _lineas_impresas(capsys)
+    assert len(lineas) == 2
+    assert len({len(linea) for linea in lineas}) == 1
+
+
+def test_imprimir_matriz_inf_y_nan(capsys):
+    inf, nan = float("inf"), float("nan")
+    imprimir_matriz([[inf, 1.0], [nan, -inf]])
+    lineas = _lineas_impresas(capsys)
+    assert len(lineas) == 2
+    assert all(len(linea.split()) == 2 for linea in lineas)
+    assert len({len(linea) for linea in lineas}) == 1
+
+
+def test_imprimir_matriz_umbral_1e6(capsys):
+    # >= 1e6 en valor absoluto: notacion cientifica.
+    imprimir_matriz([[1e6, -1e6, 999999.5]])
+    assert [linea.split() for linea in _lineas_impresas(capsys)] == [
+        ["1.000000e+06", "-1.000000e+06", "999999.500000"],
+    ]
+
+
+# leer_vector con por_defecto.
+def test_leer_vector_vacia_con_por_defecto(monkeypatch):
+    por_defecto = [0, 0, 0]
+    for linea in ["", "   "]:
+        llamadas = _simular_input(monkeypatch, [linea])
+        x0 = leer_vector(3, "x0: ", por_defecto)
+        assert x0 == pytest.approx([0.0, 0.0, 0.0], abs=1e-12)
+        assert type(x0) is list
+        assert all(type(v) is float for v in x0)
+        assert len(llamadas) == 1
+        assert x0 is not por_defecto
+
+
+def test_leer_vector_con_por_defecto_acepta_valores(monkeypatch):
+    llamadas = _simular_input(monkeypatch, ["1 2,5 -3"])
+    assert leer_vector(3, "x0: ", [0, 0, 0]) == pytest.approx([1.0, 2.5, -3.0], abs=1e-12)
+    assert len(llamadas) == 1

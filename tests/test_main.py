@@ -145,3 +145,19 @@ def test_main_dos_opciones_seguidas(monkeypatch, capsys):
     assert llamadas == 12
     assert any(linea.split() == X_CHAPRA for linea in salida.splitlines())
     assert _empieza_por(salida, ["4", "2.000000", "3.000000"])
+
+
+def test_main_jacobi_x0_por_defecto(monkeypatch, capsys):
+    # "" en x0: vector de ceros por defecto.
+    salida, llamadas = _ejecutar(monkeypatch, capsys, ["2", "3", *FILAS_A, B, "", "", "", "0"])
+    assert llamadas == 10
+    assert _empieza_por(salida, ["7", *X_CHAPRA])
+    assert "Convergió" in salida
+
+
+def test_main_newton_x0_sin_por_defecto(monkeypatch, capsys):
+    # En Newton, la linea vacia en x0 se rechaza y se vuelve a pedir.
+    salida, llamadas = _ejecutar(monkeypatch, capsys, ["4", "", "1,5 3,5", "", "", "0"])
+    assert llamadas == 6
+    assert _empieza_por(salida, ["4", "2.000000", "3.000000"])
+    assert "Convergió" in salida
