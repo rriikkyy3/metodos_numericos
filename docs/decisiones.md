@@ -88,3 +88,13 @@
   `x_anterior + w * (x_gs - x_anterior)` puede diferir en el último bit.
 - **Un `w` fuera del intervalo abierto (0, 2) lanza `ValueError`.** Por qué:
   fuera de ese rango SOR no converge.
+- **Newton recibe el sistema como funciones de Python, `F(x, y)` y
+  `J(x, y)`.** Por qué: el método queda general y se prueba con otro
+  sistema. Descartados el sistema fijo dentro del método (solo resuelve un
+  ejercicio) y las ecuaciones tecleadas con `eval` (difíciles de sustentar
+  línea por línea).
+- **El sistema del cuaderno va en el módulo, como `f_cuaderno` y
+  `jacobiano_cuaderno`.** Por qué: lo usan el menú y los tests.
+- **Jacobiano analítico e inversa 2x2 por la fórmula del determinante.**
+  Por qué: es el procedimiento del cuaderno. Un determinante cero lanza
+  `ValueError`.

@@ -131,3 +131,43 @@ Primer pivote:  [[0, 1], [1, 1]]
 Segundo pivote: [[1, 1, 1], [1, 1, 2], [1, 2, 3]]
 Último pivote:  [[1, 1], [1, 1]]
 ```
+
+## Newton-Raphson 2x2 (fase 5)
+
+### Sistema del cuaderno, desde (1.5, 3.5)
+
+```text
+f1 = x^2 + x*y - 10 ; f2 = y + 3*x*y^2 - 57
+Solución: (2, 3)
+
+F(x0) = [-2.5, 1.625]
+J(x0) = [[6.5, 1.5], [36.75, 32.5]], determinante 156.125
+Inversa de J(x0) = [[0.20816653, -0.00960769], [-0.23538831, 0.04163331]]
+
+k = 1: [2.03602882, 2.84387510], error 0.65612490
+k = 2: [1.99870061, 3.00228856], error 0.15841346
+k = 3: [1.99999998, 2.99999941], error 0.00228915
+k = 4: error 5.87e-7. Con tolerancia 1e-6 se detiene aquí.
+
+Desde (0, 0) el jacobiano tiene determinante cero: ValueError.
+```
+
+Los valores en x0 y k = 1 son los del cuaderno (docs/estado.md). El agente
+recalculó a mano k = 2; k = 3 y k = 4 salen de un script, sin fuente externa.
+[VERIFICADO 2026-11-15: newton2x2.py lo reproduce]
+
+### Circunferencia y recta, desde (1, 1)
+
+```text
+f1 = x^2 + y^2 - 5 ; f2 = x - y + 1
+J = [[2x, 2y], [1, -1]]
+Soluciones: (1, 2) y (-2, -1). Desde (1, 1) converge a (1, 2).
+
+k = 1: [1.25, 2.25], error 1.25 (exacto)
+k = 2: [57/56, 113/56], error 13/56
+Con tolerancia 1e-6 se detiene en k = 5.
+```
+
+Propuesto y calculado a mano por el agente, sin fuente externa. Fija que el
+método no depende del sistema del cuaderno y, con tolerancia 1.25, que la
+parada es estricta. [VERIFICADO 2026-11-15: newton2x2.py lo reproduce]

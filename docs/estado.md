@@ -15,7 +15,7 @@ ni entrega.
 - Python 3.14.6 de Homebrew, en .venv (creado con /opt/homebrew/bin/python3)
 - NumPy 2.5.5, pytest 9.2.0, pip 26.3
 - VS Code con Python, Pylance y debugpy. Prettier formatea Markdown al guardar.
-- Git en main, sin remoto. Último commit de código: e9c05e7.
+- Git en main, sin remoto. Último commit de código: 9a11a9e.
 - OJO: fuera del .venv, `python3` es el 3.9.6 de Apple
 
 ## Fases
@@ -27,7 +27,7 @@ ni entrega.
 | 2    | lu.py: factorización LU y sustituciones                                          | Hecho (2026-11-15) |
 | 3    | iterativos.py: Jacobi y Gauss-Seidel, con dominancia diagonal                    | Hecho (2026-11-15) |
 | 4    | SOR: parámetro w en Gauss-Seidel (w = 1 es Gauss-Seidel)                         | Hecho (2026-11-15) |
-| 5    | newton2x2.py: F, jacobiano e inversa 2x2                                         | Pendiente          |
+| 5    | newton2x2.py: F, jacobiano e inversa 2x2                                         | Hecho (2026-11-15) |
 | 6    | main.py: menú de consola                                                         | Pendiente          |
 
 ## Fase 1: detalle
@@ -66,12 +66,23 @@ Devuelven el historial (k, x, error). 14 tests en tests/test_iterativos.py.
 SOR es el parámetro w de gauss_seidel(A, b, x0, tolerancia, max_iteraciones, w), con w = 1 por defecto.
 Un w fuera del intervalo abierto (0, 2) lanza ValueError. 6 tests más en tests/test_iterativos.py (20 en total).
 
-Suite completa: 81 passed (20 de iterativos, 25 de lu, 34 de utilidades y 2 de entorno) [VERIFICADO 2026-11-15].
+## Fase 5: detalle
+
+| Función                                           | Archivo      | Estado |
+| ------------------------------------------------- | ------------ | ------ |
+| f_cuaderno(x, y)                                  | newton2x2.py | Hecha  |
+| jacobiano_cuaderno(x, y)                          | newton2x2.py | Hecha  |
+| inversa_2x2(M)                                    | newton2x2.py | Hecha  |
+| newton_2x2(F, J, x0, tolerancia, max_iteraciones) | newton2x2.py | Hecha  |
+
+F y J son funciones de Python de (x, y). Devuelve el historial (k, x, error). 20 tests en tests/test_newton2x2.py.
+
+Suite completa: 101 passed (20 de newton2x2, 20 de iterativos, 25 de lu, 34 de utilidades y 2 de entorno) [VERIFICADO 2026-11-15].
 
 ## Próximo paso
 
-Fase 5: newton2x2.py con F, el jacobiano y la inversa 2x2.
-El caso de prueba es el de Newton 2x2, en la sección siguiente.
+Fase 6: main.py con el menú de consola, que une la lectura, los métodos y la tabla.
+El menú avisa si la matriz no es diagonal dominante antes de Jacobi, Gauss-Seidel o SOR.
 Pendiente: confirmar con el documento del profesor la variante de LU y si usa pivoteo.
 
 ## Casos de prueba
@@ -81,7 +92,7 @@ Pendiente: confirmar con el documento del profesor la variante de LU y si usa pi
   det = 156,125. Primera iteración: aprox. (2,036 ; 2,844). Solución: (2 ; 3).
   [VERIFICADO 2026-11-15 contra una guía universitaria con los mismos valores]
 - La misma iteración sin redondear: (2,03603 ; 2,84388), error máximo 0,65612.
-  Sirve para el test de la fase 5.
+  Las iteraciones siguientes están en docs/casos-de-prueba.md.
 - LU, Jacobi, Gauss-Seidel y SOR: sistema 3x3 de Chapra y Canale, en
   docs/casos-de-prueba.md. [VERIFICADO 2026-11-15]
 
