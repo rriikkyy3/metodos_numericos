@@ -159,6 +159,16 @@ def test_cero_en_la_diagonal():
             metodo([[0.0, 1.0], [1.0, 1.0]], [1.0, 1.0], [0.0, 0.0], 1e-6)
 
 
+def test_cero_en_la_diagonal_sugiere_reordenar():
+    # JACOBI.pdf, diapositiva 13: el ejercicio tal como está escrito tiene un
+    # cero en la diagonal. El mensaje debe sugerir reordenar las ecuaciones.
+    A = [[6, -2, 1], [1, 0, 4], [-2, 5, 0]]
+    b = [4.6, 14.5, 8.7]
+    for metodo in METODOS:
+        with pytest.raises(ValueError, match="(?i)reorden"):
+            metodo(A, b, [0, 0, 0], 1e-6)
+
+
 def test_matriz_no_dominante_se_procesa():
     # Chapra con las filas 1 y 2 intercambiadas: no es diagonal dominante.
     A = [[0.1, 7.0, -0.3], [3.0, -0.1, -0.2], [0.3, -0.2, 10.0]]
