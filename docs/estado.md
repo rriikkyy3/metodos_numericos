@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 2026-11-16 (UTC-5)
+Última actualización: 2026-11-29 (UTC-5)
 
 ## Qué es
 
@@ -15,7 +15,7 @@ ni entrega.
 - Python 3.14.6 de Homebrew, en .venv (creado con /opt/homebrew/bin/python3)
 - NumPy 2.5.5, pytest 9.2.0, pip 26.3
 - VS Code con Python, Pylance y debugpy. Prettier formatea Markdown al guardar.
-- Git en main, sin remoto. Último commit de código: 7a426ef.
+- Git en main, sin remoto. Último commit de código: 6ec9aa5.
 - OJO: fuera del .venv, `python3` es el 3.9.6 de Apple
 
 ## Fases
@@ -98,13 +98,31 @@ El programa se ejecuta con `.venv/bin/python main.py`.
   de ceros en Jacobi y Gauss-Seidel. En Newton no hay valor por defecto.
   4 tests.
 
-Suite completa: 144 passed (15 de main, 20 de newton2x2, 20 de iterativos, 25 de lu, 62 de utilidades y 2 de entorno) [VERIFICADO 2026-11-16].
+## Cotejo con las diapositivas del profesor (2026-11-29)
+
+Presentaciones: `FACTORIZACION_L_U_.pdf`, `JACOBI.pdf`, `GAUS-SEIDEL.pdf`,
+`GAUS-SEIDEL_SOR.pdf` y `NEWTON-RAPHSON_2X2.pdf`.
+
+- Confirmado: LU de Doolittle (unos en la diagonal de L), sin pivoteo, y
+  dominancia diagonal estricta, suficiente pero no necesaria.
+- Casos de clase como tests: 10 nuevos en lu, iterativos y newton2x2.
+- Newton: seis sistemas en SISTEMAS (el del cuaderno y cinco ejercicios) y
+  un submenú para elegirlos. 20 tests nuevos entre newton2x2, main y
+  utilidades.
+- LU: Doolittle se factoriza por eliminación, como en la diapositiva 7, y el
+  vector intermedio se llama y. Crout sigue con fórmulas directas y es un
+  extra: no está en el material del curso.
+- El error del cero en la diagonal y el aviso de dominancia sugieren
+  reordenar las ecuaciones. El programa no las reordena.
+
+Suite completa: 174 passed (20 de main, 34 de newton2x2, 24 de iterativos, 29 de lu, 65 de utilidades y 2 de entorno) [VERIFICADO 2026-11-29].
 
 ## Próximo paso
 
-Las seis fases están hechas. Falta cotejar el proyecto con el documento del profesor
-y preparar la sustentación.
-Pendiente: confirmar con el documento del profesor la variante de LU y si usa pivoteo.
+Las seis fases están hechas y el proyecto está cotejado con las diapositivas del profesor.
+Falta preparar la sustentación.
+Pregunta abierta para el profesor: la diapositiva 11 de Jacobi detiene con "menor o igual"
+que la tolerancia, y el código usa "menor" estricto (ver docs/decisiones.md).
 
 ## Casos de prueba
 

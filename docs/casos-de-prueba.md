@@ -171,3 +171,108 @@ Con tolerancia 1e-6 se detiene en k = 5.
 Propuesto y calculado a mano por el agente, sin fuente externa. Fija que el
 método no depende del sistema del cuaderno y, con tolerancia 1.25, que la
 parada es estricta. [VERIFICADO 2026-11-15: newton2x2.py lo reproduce]
+
+## Casos de las diapositivas del profesor (2026-11-29)
+
+Los valores marcados "de la diapositiva" están escritos en el material. Los
+demás son enunciados de clase resueltos con el código; en LU el test
+comprueba además que A x = b. [VERIFICADO 2026-11-29: 174 passed]
+
+### Factorización LU (`FACTORIZACION_L_U_.pdf`)
+
+```text
+Diapositiva 7 (de la diapositiva):
+A = [[-2, 4, -1], [4, -5, 4], [-6, -3, -14]]
+L = [[1, 0, 0], [-2, 1, 0], [3, -5, 1]]
+U = [[-2, 4, -1], [0, 3, 2], [0, 0, -1]]
+
+Diapositivas 8 a 10 (de la diapositiva):
+A = [[2, -3, 1], [-4, 9, 2], [6, -12, -2]], b = [3, 4, -2]
+L = [[1, 0, 0], [-2, 1, 0], [3, -1, 1]]
+U = [[2, -3, 1], [0, 3, 4], [0, 0, -1]]
+y = [3, 10, -1], x = [4, 2, 1]
+
+Diapositiva 13 (resueltos con el código):
+A = [[-3, 2, 1], [-6, 7, 0], [6, -7, -1]], b = [-8, -3, 5] -> x = [4, 3, -2]
+A = [[3, -1, 3], [-6, 6, -7], [9, 13, 3]], b = [1, -3, 5]  -> x = [3, -1, -3]
+
+Diapositiva 3, semillero de robótica (resuelto con el código):
+A = [[9, 14, 38], [1, 1, 1], [15, 200, 50]], b = [410, 25, 2030]
+x = [12, 8, 5] (sensores, servomotores, placas)
+```
+
+### SOR (`GAUS-SEIDEL_SOR.pdf`, diapositiva 7)
+
+```text
+A = [[4, 3, 0], [3, 4, -1], [0, -1, 4]], b = [24, 30, -24]
+x0 = (1, 1, 1), w = 1.25
+k = 1: [6.3125000, 3.5195312, -6.6501465]
+k = 2: [2.6223145, 3.9585266, -4.6004238]
+k = 3: [3.1333027, 4.0102646, -5.0966863]
+Con tolerancia 1e-7: 15 iteraciones hasta (3, 4, -5). Con w = 1, 32.
+
+A = [[4, 1, -1], [-1, 3, 1], [2, 2, 5]], b = [12, -8, 14]
+x0 = (1, 1, 1), w = 1.2, tolerancia 0.02
+k = 1: [3.4, -2.44, 2.6992]
+Se detiene en k = 7 (error 0.0248 en k = 6 y 0.0071 en k = 7), cerca de
+(4, -2, 2).
+```
+
+El primer sistema no es estrictamente dominante (en la fila 2, 4 = 3 + 1) y
+converge: sirve de ejemplo de "suficiente pero no necesaria". Es también el
+caso en que SOR acelera frente a Gauss-Seidel.
+
+### Jacobi (`JACOBI.pdf`, diapositiva 13)
+
+```text
+Tal como está escrito: cero en la diagonal, ValueError.
+A = [[6, -2, 1], [1, 0, 4], [-2, 5, 0]], b = [4.6, 14.5, 8.7]
+
+Con las filas 2 y 3 intercambiadas: dominante.
+A = [[6, -2, 1], [-2, 5, 0], [1, 0, 4]], b = [4.6, 8.7, 14.5]
+Desde (0, 0, 0), tolerancia 1e-6: converge a (0.9, 2.1, 3.4) en 17
+iteraciones.
+```
+
+### Newton-Raphson 2x2 (`NEWTON-RAPHSON_2X2.pdf`)
+
+```text
+Diapositivas 6 y 7 (de la diapositiva), sistema del cuaderno:
+x1 = (2.036, 2.8439), x2 = (1.999, 3.0022)
+F(x1) = (-0.0645, -4.7560)
+J(x1) = [[6.9159, 2.036], [24.2633, 35.7410]]
+La diapositiva redondea x1 a 4 decimales antes de seguir; el código da
+x2 = (1.99870061, 3.00228856).
+
+Diapositivas 10 y 11 (resueltos con el código), tolerancia 1e-6:
+1. x^2 + y^3 = 5 ; x sen(x) - y cos(x) - 1 = 0, x0 = (1, 1)
+   k = 1: [1.47964375, 1.68023750] -> (1.35169755, 1.46944304) en k = 5
+2. ln(xy) + x^2 y^2 = 8 ; x^2 - y^3 = 9, x0 = (2, 2)
+   k = 1: [2.38585026, 1.04528342] -> (3.10220960, 0.85439677) en k = 5
+3. x^2 + y^2 = 4 ; e^x - y = 1, x0 = (1, 1)
+   k = 1: [1.07576569, 1.92423431] -> (1.00416874, 1.72963729) en k = 5
+4. 2 cos(x) - raiz(2) cos(y) = 1 ; 2 sen(x) - raiz(2) sen(y) = -1,
+   x0 = (pi/9, pi/6)
+   k = 1: [-0.19622216, 0.48451085] -> (0, pi/4) en k = 5
+5. x^2 + y^2 = 3.6^2 ; (x - 5)^2 + (y - 2)^2 = 4.1^2, sin x0 en la diapositiva
+   Desde (1, 3):  (1.15051876, 3.41120310) en k = 4
+   Desde (3, -2): (3.18568814, -1.67672034) en k = 4
+```
+
+Los jacobianos están derivados a mano y los tests los comparan con
+diferencias finitas centradas.
+
+### Enunciados con solución negativa
+
+Resueltos con LU; no son errores del código.
+
+```text
+Muebles (FACTORIZACION_L_U_.pdf, diapositivas 11 y 12):
+A = [[5, 2, 4], [3, 2, 4], [2, 1, 3]], b = [300, 240, 180]
+x = (30, -15, 45): salen -15 sillas.
+
+Racks (GAUS-SEIDEL.pdf, diapositivas 13 y 14):
+A = [[8, 5, 6], [16, 8, 12], [20, 80, 40]], b = [620, 960, 3500]
+x = (215, 140, -300). No es dominante en ningún orden y Gauss-Seidel no
+converge.
+```

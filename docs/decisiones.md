@@ -129,3 +129,31 @@
 - **Los avisos de entrada inválida muestran un ejemplo con la cantidad de
   números pedida.** Por qué: al probar el menú, el aviso sin ejemplo no
   bastó para saber cómo teclear una fila.
+
+## 2026-11-29
+
+- **Doolittle se factoriza por eliminación, como en la diapositiva 7 de LU.**
+  Sustituye a "LU por fórmulas directas" en la variante Doolittle. Por qué:
+  es el procedimiento que enseña el profesor (`f_q += lam * f_p` y
+  `L[q][p] = -lam`) y se puede señalar en el código. Crout sigue con
+  fórmulas directas; no está en el material del curso.
+- **El vector intermedio de LU se llama `y`.** Por qué: es la notación de la
+  diapositiva 8 (L y = b, U x = y). Antes era `d`, la de Chapra.
+- **Dominancia diagonal estricta: confirmada.** Las diapositivas de Jacobi y
+  de Gauss-Seidel usan "mayor que". Cierra el "a confirmar con el profesor".
+- **La parada sigue siendo estricta (error menor que la tolerancia).** La
+  diapositiva 11 de Jacobi escribe "menor o igual"; los ejercicios de SOR
+  piden "una tolerancia de menor a". Solo cambia el resultado si el error es
+  exactamente igual a la tolerancia. Queda como pregunta para el profesor.
+- **Seis sistemas de Newton en `SISTEMAS`; Enter en x0 usa el punto inicial
+  de la diapositiva.** Sustituye a "Enter en x0 no en Newton": ahora cada
+  sistema trae su punto, salvo el de las balizas, que no lo tiene.
+- **Los jacobianos se prueban contra diferencias finitas.** Por qué: están
+  derivados a mano y es la comprobación que no depende de esa derivación.
+- **El menú captura `ValueError` y `ArithmeticError`.** Por qué: una
+  iteración divergente puede desbordar (`OverflowError`) y tumbaba el menú.
+- **El programa no reordena las ecuaciones; lo sugiere.** Por qué: varios
+  ejercicios de clase hay que reordenarlos para que sean dominantes, y esa
+  decisión es parte del ejercicio.
+- **Un valor que se redondea a cero se imprime sin signo.** Por qué: evita
+  el `-0.000000` en las tablas.
