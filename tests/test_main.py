@@ -1,6 +1,7 @@
 import builtins
 
-from main import main
+from ejemplos import EJEMPLOS
+from main import main, menu_ejemplos, menu_resolver
 
 
 def _simular_input(monkeypatch, respuestas):
@@ -25,10 +26,10 @@ def _empieza_por(salida, tokens):
     return any(linea.split()[: len(tokens)] == tokens for linea in salida.splitlines())
 
 
-def _ejecutar(monkeypatch, capsys, respuestas):
-    """Corre main() con esas respuestas; devuelve la salida y el numero de llamadas."""
+def _ejecutar(monkeypatch, capsys, respuestas, menu=menu_resolver):
+    """Corre ese menu con esas respuestas; devuelve la salida y el numero de llamadas."""
     llamadas = _simular_input(monkeypatch, respuestas)
-    assert main() is None
+    assert menu() is None
     return capsys.readouterr().out, len(llamadas)
 
 
@@ -42,7 +43,8 @@ LU_DOOLITTLE = ["1", "1", "3", *FILAS_A, B]
 NEWTON_POR_DEFECTO = ["4", "", "1,5 3,5", "", ""]
 
 
-def test_main_lu_doolittle_chapra(monkeypatch, capsys):
+# Menú de resolver: opciones 1 a 4 y 0 para volver.
+def test_resolver_lu_doolittle_chapra(monkeypatch, capsys):
     salida, llamadas = _ejecutar(monkeypatch, capsys, [*LU_DOOLITTLE, "0"])
     assert llamadas == 8
     assert any(linea.split() == X_CHAPRA for linea in salida.splitlines())
@@ -50,7 +52,7 @@ def test_main_lu_doolittle_chapra(monkeypatch, capsys):
     assert "-0.027130" in salida.split()
 
 
-def test_main_lu_crout_chapra(monkeypatch, capsys):
+def test_resolver_lu_crout_chapra(monkeypatch, capsys):
     salida, llamadas = _ejecutar(monkeypatch, capsys, ["1", "2", "3", *FILAS_A, B, "0"])
     assert llamadas == 8
     assert any(linea.split() == X_CHAPRA for linea in salida.splitlines())
@@ -58,7 +60,7 @@ def test_main_lu_crout_chapra(monkeypatch, capsys):
     assert "-0.041885" in salida.split()
 
 
-def test_main_jacobi_chapra_por_defecto(monkeypatch, capsys):
+def test_resolver_jacobi_chapra_por_defecto(monkeypatch, capsys):
     salida, llamadas = _ejecutar(
         monkeypatch, capsys, ["2", "3", *FILAS_A, B, "0 0 0", "", "", "0"]
     )
@@ -69,7 +71,7 @@ def test_main_jacobi_chapra_por_defecto(monkeypatch, capsys):
     assert "diagonal dominante" not in salida
 
 
-def test_main_gauss_seidel_chapra_por_defecto(monkeypatch, capsys):
+def test_resolver_gauss_seidel_chapra_por_defecto(monkeypatch, capsys):
     salida, llamadas = _ejecutar(
         monkeypatch, capsys, ["3", "3", *FILAS_A, B, "0 0 0", "", "", "", "0"]
     )
@@ -78,7 +80,7 @@ def test_main_gauss_seidel_chapra_por_defecto(monkeypatch, capsys):
     assert "Convergió" in salida
 
 
-def test_main_sor_w_1_2_chapra(monkeypatch, capsys):
+def test_resolver_sor_w_1_2_chapra(monkeypatch, capsys):
     # Fila k = 12 confirmada con un script de Ricardo.
     salida, llamadas = _ejecutar(
         monkeypatch, capsys, ["3", "3", *FILAS_A, B, "0 0 0", "", "", "1,2", "0"]
@@ -87,14 +89,14 @@ def test_main_sor_w_1_2_chapra(monkeypatch, capsys):
     assert _empieza_por(salida, ["12", *X_CHAPRA])
 
 
-def test_main_newton_cuaderno_por_defecto(monkeypatch, capsys):
+def test_resolver_newton_cuaderno_por_defecto(monkeypatch, capsys):
     salida, llamadas = _ejecutar(monkeypatch, capsys, [*NEWTON_POR_DEFECTO, "0"])
     assert llamadas == 6
     assert _empieza_por(salida, ["4", "2.000000", "3.000000"])
     assert "Convergió" in salida
 
 
-def test_main_jacobi_no_converge(monkeypatch, capsys):
+def test_resolver_jacobi_no_converge(monkeypatch, capsys):
     salida, llamadas = _ejecutar(
         monkeypatch, capsys, ["2", "3", *FILAS_A, B, "0 0 0", "", "2", "0"]
     )
@@ -102,7 +104,7 @@ def test_main_jacobi_no_converge(monkeypatch, capsys):
     assert "No convergió" in salida
 
 
-def test_main_jacobi_no_dominante_avisa(monkeypatch, capsys):
+def test_resolver_jacobi_no_dominante_avisa(monkeypatch, capsys):
     # Chapra con las filas 1 y 2 intercambiadas.
     respuestas = [
         "2", "3", "0,1 7 -0,3", "3 -0,1 -0,2", "0,3 -0,2 10", "-19,3 7,85 71,4",
@@ -113,14 +115,14 @@ def test_main_jacobi_no_dominante_avisa(monkeypatch, capsys):
     assert "diagonal dominante" in salida
 
 
-def test_main_lu_pivote_cero_muestra_error(monkeypatch, capsys):
+def test_resolver_lu_pivote_cero_muestra_error(monkeypatch, capsys):
     # b se lee antes de factorizar.
     salida, llamadas = _ejecutar(monkeypatch, capsys, ["1", "1", "2", "0 1", "1 1", "1 1", "0"])
     assert llamadas == 7
     assert "Error:" in salida
 
 
-def test_main_sor_w_2_muestra_error(monkeypatch, capsys):
+def test_resolver_sor_w_2_muestra_error(monkeypatch, capsys):
     salida, llamadas = _ejecutar(
         monkeypatch, capsys, ["3", "3", *FILAS_A, B, "0 0 0", "", "", "2", "0"]
     )
@@ -128,18 +130,18 @@ def test_main_sor_w_2_muestra_error(monkeypatch, capsys):
     assert "Error:" in salida
 
 
-def test_main_newton_jacobiano_singular_muestra_error(monkeypatch, capsys):
+def test_resolver_newton_jacobiano_singular_muestra_error(monkeypatch, capsys):
     salida, llamadas = _ejecutar(monkeypatch, capsys, ["4", "", "0 0", "", "", "0"])
     assert llamadas == 6
     assert "Error:" in salida
 
 
-def test_main_opcion_invalida(monkeypatch, capsys):
+def test_resolver_opcion_invalida(monkeypatch, capsys):
     _, llamadas = _ejecutar(monkeypatch, capsys, ["9", "x", "0"])
     assert llamadas == 3
 
 
-def test_main_dos_opciones_seguidas(monkeypatch, capsys):
+def test_resolver_dos_opciones_seguidas(monkeypatch, capsys):
     salida, llamadas = _ejecutar(
         monkeypatch, capsys, [*LU_DOOLITTLE, *NEWTON_POR_DEFECTO, "0"]
     )
@@ -148,7 +150,7 @@ def test_main_dos_opciones_seguidas(monkeypatch, capsys):
     assert _empieza_por(salida, ["4", "2.000000", "3.000000"])
 
 
-def test_main_jacobi_x0_por_defecto(monkeypatch, capsys):
+def test_resolver_jacobi_x0_por_defecto(monkeypatch, capsys):
     # "" en x0: vector de ceros por defecto.
     salida, llamadas = _ejecutar(monkeypatch, capsys, ["2", "3", *FILAS_A, B, "", "", "", "0"])
     assert llamadas == 10
@@ -159,7 +161,7 @@ def test_main_jacobi_x0_por_defecto(monkeypatch, capsys):
 # Newton: los seis sistemas de newton2x2.SISTEMAS. El 1 es el del cuaderno y
 # los 2 a 6 son los ejercicios 1 a 5 de NEWTON-RAPHSON_2X2.pdf, diapositivas
 # 10 y 11. Filas finales calculadas con newton_2x2 por Ricardo.
-def test_main_newton_sistema_6_sin_x0_por_defecto(monkeypatch, capsys):
+def test_resolver_newton_sistema_6_sin_x0_por_defecto(monkeypatch, capsys):
     # El sistema 6 no tiene x0 en la diapositiva: la linea vacia se rechaza y
     # se vuelve a pedir.
     salida, llamadas = _ejecutar(monkeypatch, capsys, ["4", "6", "", "1 3", "", "", "0"])
@@ -167,27 +169,27 @@ def test_main_newton_sistema_6_sin_x0_por_defecto(monkeypatch, capsys):
     assert _empieza_por(salida, ["4", "1.150519", "3.411203"])
 
 
-def test_main_newton_sistema_1_enter_en_todo(monkeypatch, capsys):
+def test_resolver_newton_sistema_1_enter_en_todo(monkeypatch, capsys):
     salida, llamadas = _ejecutar(monkeypatch, capsys, ["4", "", "", "", "", "0"])
     assert llamadas == 6
     assert _empieza_por(salida, ["4", "2.000000", "3.000000"])
     assert "Convergió" in salida
 
 
-def test_main_newton_sistema_4_enter_en_todo(monkeypatch, capsys):
+def test_resolver_newton_sistema_4_enter_en_todo(monkeypatch, capsys):
     # Sistema 4 = ejercicio 3, desde (1, 1).
     salida, llamadas = _ejecutar(monkeypatch, capsys, ["4", "4", "", "", "", "0"])
     assert llamadas == 6
     assert _empieza_por(salida, ["5", "1.004169", "1.729637"])
 
 
-def test_main_newton_sistema_invalido_se_vuelve_a_pedir(monkeypatch, capsys):
+def test_resolver_newton_sistema_invalido_se_vuelve_a_pedir(monkeypatch, capsys):
     salida, llamadas = _ejecutar(monkeypatch, capsys, ["4", "9", "1", "", "", "", "0"])
     assert llamadas == 7
     assert _empieza_por(salida, ["4", "2.000000", "3.000000"])
 
 
-def test_main_newton_sistema_5_cero_sin_signo(monkeypatch, capsys):
+def test_resolver_newton_sistema_5_cero_sin_signo(monkeypatch, capsys):
     # Sistema 5 = ejercicio 4, desde (pi/9, pi/6): converge a (0, pi/4) y el x
     # de k = 5 sale negativo por redondeo. Se imprime sin signo.
     salida, llamadas = _ejecutar(monkeypatch, capsys, ["4", "5", "", "", "", "0"])
@@ -195,9 +197,74 @@ def test_main_newton_sistema_5_cero_sin_signo(monkeypatch, capsys):
     assert _empieza_por(salida, ["5", "0.000000", "0.785398"])
 
 
-def test_main_newton_desbordamiento_muestra_error(monkeypatch, capsys):
+def test_resolver_newton_desbordamiento_muestra_error(monkeypatch, capsys):
     # Sistema 4 = ejercicio 3 (e^x): math.exp(800) lanza OverflowError en la
-    # primera evaluacion. main captura ValueError y ArithmeticError.
+    # primera evaluacion. El menú captura ValueError y ArithmeticError.
     salida, llamadas = _ejecutar(monkeypatch, capsys, ["4", "4", "800 0", "", "", "0"])
     assert llamadas == 6
     assert "Error:" in salida
+
+
+# Menú de ejemplos: 1 = LU, 2 = Jacobi, 3 = Gauss-Seidel, 4 = SOR, 5 = Newton
+# y 0 para volver. Muestra los ejemplos de ejemplos.EJEMPLOS en orden y, tras
+# cada uno, hace una llamada a input(): Enter sigue y "0" vuelve al menú de
+# métodos.
+def test_menu_ejemplos_lu_completo_con_enter(monkeypatch, capsys):
+    # 1 llamada del menú, 6 tras los ejemplos y el "0" de volver.
+    salida, llamadas = _ejecutar(
+        monkeypatch, capsys, ["1", "", "", "", "", "", "", "0"], menu_ejemplos
+    )
+    assert llamadas == 8
+    posiciones = [salida.find(f"Ejemplo {i} de 6") for i in range(1, 7)]
+    assert -1 not in posiciones
+    assert posiciones == sorted(posiciones)
+
+
+def test_menu_ejemplos_cero_corta_tras_el_primero(monkeypatch, capsys):
+    salida, llamadas = _ejecutar(monkeypatch, capsys, ["1", "0", "0"], menu_ejemplos)
+    assert llamadas == 3
+    assert "Ejemplo 1 de 6" in salida
+    assert "Ejemplo 2 de 6" not in salida
+
+
+def test_menu_ejemplos_opcion_invalida(monkeypatch, capsys):
+    salida, llamadas = _ejecutar(monkeypatch, capsys, ["9", "x", "0"], menu_ejemplos)
+    assert llamadas == 3
+    assert "Ejemplo" not in salida
+
+
+def test_menu_ejemplos_cada_opcion_es_su_metodo(monkeypatch, capsys):
+    metodos = ["lu", "jacobi", "gauss_seidel", "sor", "newton"]
+    for opcion, metodo in enumerate(metodos, start=1):
+        ejemplos = EJEMPLOS[metodo]
+        respuestas = [str(opcion), *[""] * len(ejemplos), "0"]
+        salida, llamadas = _ejecutar(monkeypatch, capsys, respuestas, menu_ejemplos)
+        assert llamadas == len(ejemplos) + 2, metodo
+        origenes = [
+            linea.strip() for linea in salida.splitlines() if linea.strip().startswith("Origen:")
+        ]
+        assert origenes == [f"Origen: {ejemplo['origen']}" for ejemplo in ejemplos], metodo
+
+
+# Menú principal: 1 = ejemplos, 2 = resolver y 0 para salir.
+def test_main_ejemplos_jacobi_completo(monkeypatch, capsys):
+    salida, llamadas = _ejecutar(monkeypatch, capsys, ["1", "2", "", "", "", "0", "0"], main)
+    assert llamadas == 7
+    assert "Ejemplo 3 de 3" in salida
+
+
+def test_main_resolver_entra_y_sale(monkeypatch, capsys):
+    _, llamadas = _ejecutar(monkeypatch, capsys, ["2", "0", "0"], main)
+    assert llamadas == 3
+
+
+def test_main_resolver_lu_chapra(monkeypatch, capsys):
+    # La opción 2 es el menú de resolver: LU de Chapra desde el menú principal.
+    salida, llamadas = _ejecutar(monkeypatch, capsys, ["2", *LU_DOOLITTLE, "0", "0"], main)
+    assert llamadas == 10
+    assert any(linea.split() == X_CHAPRA for linea in salida.splitlines())
+
+
+def test_main_principal_opcion_invalida(monkeypatch, capsys):
+    _, llamadas = _ejecutar(monkeypatch, capsys, ["9", "x", "0"], main)
+    assert llamadas == 3
