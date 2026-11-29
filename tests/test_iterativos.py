@@ -212,3 +212,53 @@ def test_sor_w_cerca_de_los_limites_es_valido():
     for w in [0.01, 1.99]:
         historial = gauss_seidel(A_CHAPRA, B_CHAPRA, X0_CHAPRA, 1e-6, max_iteraciones=1, w=w)
         assert len(historial) == 2
+
+
+# Casos de clase: diapositivas del profesor, GAUS-SEIDEL_SOR.pdf y JACOBI.pdf.
+def test_sor_w_1_25_diapositiva():
+    # GAUS-SEIDEL_SOR.pdf, diapositiva 7 (w = 1.25).
+    # k = 1 recalculada a mano: 6.3125 ; 3.51953125 ; -6.650146484375.
+    A = [[4, 3, 0], [3, 4, -1], [0, -1, 4]]
+    b = [24, 30, -24]
+    x0 = [1, 1, 1]
+    historial = gauss_seidel(A, b, x0, 1e-7, w=1.25)
+    assert historial[1][1] == pytest.approx([6.3125000, 3.5195312, -6.6501465], abs=1e-7)
+    assert historial[2][1] == pytest.approx([2.6223145, 3.9585266, -4.6004238], abs=1e-7)
+    assert historial[3][1] == pytest.approx([3.1333027, 4.0102646, -5.0966863], abs=1e-7)
+    k, x, error = historial[-1]
+    assert k == 15
+    assert x == pytest.approx([3, 4, -5], abs=1e-6)
+    assert error < 1e-7
+
+    # Con w = 1 (Gauss-Seidel) tarda 32: SOR tarda menos.
+    k_gauss_seidel = gauss_seidel(A, b, x0, 1e-7, w=1)[-1][0]
+    assert k_gauss_seidel == 32
+    assert k < k_gauss_seidel
+
+
+def test_sor_w_1_2_diapositiva_tolerancia_0_02():
+    # GAUS-SEIDEL_SOR.pdf, diapositiva 7 (w = 1.2 y tolerancia 0.02).
+    # k = 1 recalculada a mano: 3.4 ; -2.44 ; 2.6992.
+    A = [[4, 1, -1], [-1, 3, 1], [2, 2, 5]]
+    b = [12, -8, 14]
+    historial = gauss_seidel(A, b, [1, 1, 1], 0.02, w=1.2)
+    assert historial[1][1] == pytest.approx([3.4, -2.44, 2.6992], abs=1e-9)
+    assert historial[6][2] == pytest.approx(0.0248, abs=5e-5)
+    assert historial[7][2] == pytest.approx(0.0071, abs=5e-5)
+    k, x, _ = historial[-1]
+    assert k == 7
+    assert len(historial) == 8
+    assert x == pytest.approx([4, -2, 2], abs=0.01)
+
+
+def test_jacobi_ejercicio_requiere_reordenar():
+    # JACOBI.pdf, diapositiva 13 (ejercicio).
+    # Tal como está en la diapositiva hay un cero en la diagonal.
+    with pytest.raises(ValueError):
+        jacobi([[6, -2, 1], [1, 0, 4], [-2, 5, 0]], [4.6, 14.5, 8.7], [0, 0, 0], 1e-6)
+
+    # Con las filas 2 y 3 intercambiadas.
+    historial = jacobi([[6, -2, 1], [-2, 5, 0], [1, 0, 4]], [4.6, 8.7, 14.5], [0, 0, 0], 1e-6)
+    _, x, error = historial[-1]
+    assert error < 1e-6
+    assert x == pytest.approx([0.9, 2.1, 3.4], abs=1e-5)

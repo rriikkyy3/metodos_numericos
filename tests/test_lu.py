@@ -217,3 +217,53 @@ def test_sustituciones_devuelven_float_nativo():
     for v in (d, x):
         assert type(v) is list
         assert all(type(e) is float for e in v)
+
+
+# Casos de clase: diapositivas del profesor, FACTORIZACION_L_U_.pdf.
+def _assert_A_por_x_da_b(A, x, b, tol):
+    np.testing.assert_allclose(np.array(A) @ np.array(x), np.array(b), rtol=0, atol=tol)
+
+
+def test_doolittle_diapositiva_7():
+    # FACTORIZACION_L_U_.pdf, diapositiva 7.
+    L, U = factorizar_lu([[-2, 4, -1], [4, -5, 4], [-6, -3, -14]], "doolittle")
+    _assert_filas(L, [[1, 0, 0], [-2, 1, 0], [3, -5, 1]], 1e-12)
+    _assert_filas(U, [[-2, 4, -1], [0, 3, 2], [0, 0, -1]], 1e-12)
+
+
+def test_resolver_lu_diapositivas_8_a_10():
+    # FACTORIZACION_L_U_.pdf, diapositivas 8 a 10.
+    A = [[2, -3, 1], [-4, 9, 2], [6, -12, -2]]
+    b = [3, 4, -2]
+    L, U = factorizar_lu(A, "doolittle")
+    _assert_filas(L, [[1, 0, 0], [-2, 1, 0], [3, -1, 1]], 1e-12)
+    _assert_filas(U, [[2, -3, 1], [0, 3, 4], [0, 0, -1]], 1e-12)
+    assert sustitucion_adelante(L, b) == pytest.approx([3, 10, -1], abs=1e-12)
+    x = resolver_lu(A, b)
+    assert x == pytest.approx([4, 2, 1], abs=1e-12)
+    # La diapositiva comprueba A·x = b.
+    _assert_A_por_x_da_b(A, x, b, 1e-12)
+
+
+def test_resolver_lu_ejercicios_diapositiva_13():
+    # FACTORIZACION_L_U_.pdf, diapositiva 13 (ejercicios propuestos).
+    # La diapositiva no trae la solución: x calculado con el código y
+    # comprobado con A·x = b.
+    ejercicios = [
+        ([[-3, 2, 1], [-6, 7, 0], [6, -7, -1]], [-8, -3, 5], [4, 3, -2]),
+        ([[3, -1, 3], [-6, 6, -7], [9, 13, 3]], [1, -3, 5], [3, -1, -3]),
+    ]
+    for A, b, x_esperado in ejercicios:
+        x = resolver_lu(A, b)
+        assert x == pytest.approx(x_esperado, abs=1e-9)
+        _assert_A_por_x_da_b(A, x, b, 1e-9)
+
+
+def test_resolver_lu_semillero_robotica():
+    # FACTORIZACION_L_U_.pdf, diapositiva 3 (semillero de robótica).
+    # x = (sensores, servomotores, placas).
+    A = [[9, 14, 38], [1, 1, 1], [15, 200, 50]]
+    b = [410, 25, 2030]
+    x = resolver_lu(A, b)
+    assert x == pytest.approx([12, 8, 5], abs=1e-9)
+    _assert_A_por_x_da_b(A, x, b, 1e-9)

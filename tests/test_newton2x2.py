@@ -1,7 +1,25 @@
+import math
+
 import numpy as np
 import pytest
 
-from newton2x2 import f_cuaderno, inversa_2x2, jacobiano_cuaderno, newton_2x2
+from newton2x2 import (
+    SISTEMAS,
+    f_cuaderno,
+    f_ejercicio_1,
+    f_ejercicio_2,
+    f_ejercicio_3,
+    f_ejercicio_4,
+    f_ejercicio_5,
+    inversa_2x2,
+    jacobiano_cuaderno,
+    jacobiano_ejercicio_1,
+    jacobiano_ejercicio_2,
+    jacobiano_ejercicio_3,
+    jacobiano_ejercicio_4,
+    jacobiano_ejercicio_5,
+    newton_2x2,
+)
 
 
 # Newton 2x2 del cuaderno (docs/estado.md): x^2 + xy - 10 = 0 ; y + 3xy^2 - 57 = 0.
@@ -199,3 +217,176 @@ def test_newton_sistema_general_circulo_recta():
     assert k == 5
     assert x == pytest.approx([1.0, 2.0], abs=1e-6)
     assert error < 1e-6
+
+
+# Casos de clase: diapositivas del profesor, NEWTON-RAPHSON_2X2.pdf.
+def test_cuaderno_valores_diapositiva_7():
+    # NEWTON-RAPHSON_2X2.pdf, diapositivas 6 y 7: F y J en x1 redondeado.
+    assert f_cuaderno(2.036, 2.8439) == pytest.approx([-0.0645, -4.7560], abs=5e-5)
+    _assert_filas(
+        jacobiano_cuaderno(2.036, 2.8439), [[6.9159, 2.036], [24.2633, 35.7410]], 1e-4
+    )
+
+
+def test_newton_cuaderno_iteraciones_diapositivas_6_y_7():
+    # NEWTON-RAPHSON_2X2.pdf, diapositivas 6 y 7. La tolerancia de
+    # k = 2 es amplia: la diapositiva redondea x1 a 4 decimales antes de seguir.
+    historial = newton_2x2(f_cuaderno, jacobiano_cuaderno, X0_CUADERNO, 1e-12, max_iteraciones=2)
+    assert historial[1][1] == pytest.approx([2.036, 2.8439], abs=5e-5)
+    assert historial[2][1] == pytest.approx([1.999, 3.0022], abs=5e-4)
+
+
+# Ejercicios de NEWTON-RAPHSON_2X2.pdf, diapositivas 10 y 11:
+#   1. x^2 + y^3 - 5 ; x sen(x) - y cos(x) - 1
+#   2. ln(xy) + x^2 y^2 - 8 ; x^2 - y^3 - 9
+#   3. x^2 + y^2 - 4 ; e^x - y - 1
+#   4. 2 cos(x) - raiz(2) cos(y) - 1 ; 2 sen(x) - raiz(2) sen(y) + 1
+#   5. x^2 + y^2 - 3.6^2 ; (x - 5)^2 + (y - 2)^2 - 4.1^2
+# Cada fila: (F, J, x0 de la diapositiva, k = 1, solución). k = 1 y solución
+# calculados con newton_2x2 por Ricardo, sin fuente externa, con tolerancia
+# 1e-6: los cuatro se detienen en k = 5. El k = 1 del ejercicio 3 está
+# recalculado a mano: det = -2 - 2e, dx = -0.07576569, dy = -0.92423431.
+EJERCICIOS_1_A_4 = [
+    (f_ejercicio_1, jacobiano_ejercicio_1, [1, 1],
+     [1.47964375, 1.68023750], [1.35169755, 1.46944304]),
+    (f_ejercicio_2, jacobiano_ejercicio_2, [2, 2],
+     [2.38585026, 1.04528342], [3.10220960, 0.85439677]),
+    (f_ejercicio_3, jacobiano_ejercicio_3, [1, 1],
+     [1.07576569, 1.92423431], [1.00416874, 1.72963729]),
+    (f_ejercicio_4, jacobiano_ejercicio_4, [math.pi / 9, math.pi / 6],
+     [-0.19622216, 0.48451085], [0.0, math.pi / 4]),
+]
+
+# Ejercicio 5: dos circunferencias, sin x0 en la diapositiva. Cada fila:
+# (punto inicial, punto de corte). Los dos se detienen en k = 4.
+CORTES_EJERCICIO_5 = [
+    ([1, 3], [1.15051876, 3.41120310]),
+    ([3, -2], [3.18568814, -1.67672034]),
+]
+
+
+def _jacobiano_numerico(F, x, y, h=1e-6):
+    """Diferencias finitas centradas de F en (x, y)."""
+    x_mas, x_menos = F(x + h, y), F(x - h, y)
+    y_mas, y_menos = F(x, y + h), F(x, y - h)
+    return [
+        [(x_mas[i] - x_menos[i]) / (2 * h), (y_mas[i] - y_menos[i]) / (2 * h)]
+        for i in range(2)
+    ]
+
+
+def test_f_ejercicios_en_x0_a_mano():
+    # Valores calculados a mano, sin pasar por el código.
+    assert f_ejercicio_1(1, 1) == pytest.approx([-3, math.sin(1) - math.cos(1) - 1], abs=1e-12)
+    assert f_ejercicio_2(2, 2) == pytest.approx([math.log(4) + 8, -13], abs=1e-12)
+    assert f_ejercicio_3(1, 1) == pytest.approx([-2, math.e - 2], abs=1e-12)
+    # 1 + 9 - 12.96 ; 16 + 1 - 16.81.
+    assert f_ejercicio_5(1, 3) == pytest.approx([-2.96, 0.19], abs=1e-12)
+
+
+def test_f_ejercicios_se_anulan_en_la_solucion():
+    soluciones = [(F, solucion) for F, _, _, _, solucion in EJERCICIOS_1_A_4[:3]]
+    soluciones += [(f_ejercicio_5, corte) for _, corte in CORTES_EJERCICIO_5]
+    for F, (x, y) in soluciones:
+        assert F(x, y) == pytest.approx([0, 0], abs=1e-6)
+
+
+def test_f_ejercicio_4_exacto_en_0_pi_cuartos():
+    # 2 - raiz(2) * raiz(2) / 2 - 1 = 0 ; 0 - raiz(2) * raiz(2) / 2 + 1 = 0.
+    assert f_ejercicio_4(0, math.pi / 4) == pytest.approx([0, 0], abs=1e-12)
+
+
+def test_jacobianos_coinciden_con_diferencias_finitas():
+    # En el x0 y en la solución. El ejercicio 5 no tiene x0: en sus dos
+    # puntos iniciales y en sus dos puntos de corte.
+    casos = [(f_cuaderno, jacobiano_cuaderno, [X0_CUADERNO, [2, 3]])]
+    casos += [(F, J, [x0, solucion]) for F, J, x0, _, solucion in EJERCICIOS_1_A_4]
+    puntos_5 = [inicio for inicio, _ in CORTES_EJERCICIO_5]
+    puntos_5 += [corte for _, corte in CORTES_EJERCICIO_5]
+    casos.append((f_ejercicio_5, jacobiano_ejercicio_5, puntos_5))
+    for F, J, puntos in casos:
+        for x, y in puntos:
+            _assert_filas(J(x, y), _jacobiano_numerico(F, x, y), 1e-5)
+
+
+def test_newton_ejercicios_iteracion_1():
+    for F, J, x0, x1, _ in EJERCICIOS_1_A_4:
+        historial = newton_2x2(F, J, x0, 1e-12, max_iteraciones=1)
+        assert len(historial) == 2
+        assert historial[1][1] == pytest.approx(x1, abs=1e-8)
+
+
+def test_newton_ejercicios_convergen_en_k_5():
+    for F, J, x0, _, solucion in EJERCICIOS_1_A_4:
+        historial = newton_2x2(F, J, x0, 1e-6)
+        k, x, error = historial[-1]
+        assert k == 5
+        assert len(historial) == 6
+        assert error < 1e-6
+        assert x == pytest.approx(solucion, abs=1e-7)
+
+
+def test_newton_ejercicio_5_dos_puntos_de_corte():
+    for inicio, corte in CORTES_EJERCICIO_5:
+        historial = newton_2x2(f_ejercicio_5, jacobiano_ejercicio_5, inicio, 1e-6)
+        k, x, error = historial[-1]
+        assert k == 4
+        assert len(historial) == 5
+        assert error < 1e-6
+        assert x == pytest.approx(corte, abs=1e-7)
+
+
+def test_f_ejercicio_2_xy_no_positivo_lanza_error():
+    # ln(xy) no existe si xy <= 0.
+    for x, y in [(0, 1), (1, 0), (-1, 1), (1, -1)]:
+        with pytest.raises(ValueError):
+            f_ejercicio_2(x, y)
+
+
+def test_f_ejercicio_2_acepta_xy_positivo_con_negativos():
+    # La condición es xy <= 0, no x <= 0: ln(1) + 1 - 8 = -7 ; 1 + 1 - 9 = -7.
+    assert f_ejercicio_2(-1, -1) == pytest.approx([-7, -7], abs=1e-12)
+
+
+# SISTEMAS: (descripcion, F, J, x0), el cuaderno primero y los ejercicios 1 a 5
+# después.
+def test_sistemas_seis_entradas_y_tipos():
+    funciones = [
+        (f_cuaderno, jacobiano_cuaderno),
+        (f_ejercicio_1, jacobiano_ejercicio_1),
+        (f_ejercicio_2, jacobiano_ejercicio_2),
+        (f_ejercicio_3, jacobiano_ejercicio_3),
+        (f_ejercicio_4, jacobiano_ejercicio_4),
+        (f_ejercicio_5, jacobiano_ejercicio_5),
+    ]
+    assert type(SISTEMAS) is list
+    assert len(SISTEMAS) == 6
+    for sistema, (F_esperada, J_esperado) in zip(SISTEMAS, funciones):
+        assert type(sistema) is tuple
+        assert len(sistema) == 4
+        descripcion, F, J, x0 = sistema
+        assert type(descripcion) is str
+        assert descripcion.strip() != ""
+        assert F is F_esperada
+        assert J is J_esperado
+        if x0 is not None:
+            assert type(x0) is list
+            assert len(x0) == 2
+
+
+def test_sistemas_x0_de_la_diapositiva():
+    x0_esperados = [[1.5, 3.5], [1, 1], [2, 2], [1, 1], [math.pi / 9, math.pi / 6]]
+    for (_, _, _, x0), x0_esperado in zip(SISTEMAS, x0_esperados):
+        assert x0 == pytest.approx(x0_esperado, abs=1e-12)
+    assert len(SISTEMAS) == 6
+    assert SISTEMAS[5][3] is None
+
+
+def test_sistemas_cada_x0_converge_a_su_solucion():
+    soluciones = [[2, 3]] + [solucion for _, _, _, _, solucion in EJERCICIOS_1_A_4]
+    con_x0 = [sistema for sistema in SISTEMAS if sistema[3] is not None]
+    assert len(con_x0) == 5
+    for (_, F, J, x0), solucion in zip(con_x0, soluciones):
+        _, x, error = newton_2x2(F, J, x0, 1e-6)[-1]
+        assert error < 1e-6
+        assert x == pytest.approx(solucion, abs=1e-7)

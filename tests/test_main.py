@@ -38,7 +38,8 @@ B = "7,85 -19,3 71,4"
 X_CHAPRA = ["3.000000", "-2.500000", "7.000000"]
 
 LU_DOOLITTLE = ["1", "1", "3", *FILAS_A, B]
-NEWTON_POR_DEFECTO = ["4", "1,5 3,5", "", ""]
+# Opción 4: sistema (Enter = 1, el del cuaderno), x0, tolerancia e iteraciones.
+NEWTON_POR_DEFECTO = ["4", "", "1,5 3,5", "", ""]
 
 
 def test_main_lu_doolittle_chapra(monkeypatch, capsys):
@@ -88,7 +89,7 @@ def test_main_sor_w_1_2_chapra(monkeypatch, capsys):
 
 def test_main_newton_cuaderno_por_defecto(monkeypatch, capsys):
     salida, llamadas = _ejecutar(monkeypatch, capsys, [*NEWTON_POR_DEFECTO, "0"])
-    assert llamadas == 5
+    assert llamadas == 6
     assert _empieza_por(salida, ["4", "2.000000", "3.000000"])
     assert "Convergió" in salida
 
@@ -128,8 +129,8 @@ def test_main_sor_w_2_muestra_error(monkeypatch, capsys):
 
 
 def test_main_newton_jacobiano_singular_muestra_error(monkeypatch, capsys):
-    salida, llamadas = _ejecutar(monkeypatch, capsys, ["4", "0 0", "", "", "0"])
-    assert llamadas == 5
+    salida, llamadas = _ejecutar(monkeypatch, capsys, ["4", "", "0 0", "", "", "0"])
+    assert llamadas == 6
     assert "Error:" in salida
 
 
@@ -142,7 +143,7 @@ def test_main_dos_opciones_seguidas(monkeypatch, capsys):
     salida, llamadas = _ejecutar(
         monkeypatch, capsys, [*LU_DOOLITTLE, *NEWTON_POR_DEFECTO, "0"]
     )
-    assert llamadas == 12
+    assert llamadas == 13
     assert any(linea.split() == X_CHAPRA for linea in salida.splitlines())
     assert _empieza_por(salida, ["4", "2.000000", "3.000000"])
 
@@ -155,9 +156,48 @@ def test_main_jacobi_x0_por_defecto(monkeypatch, capsys):
     assert "Convergió" in salida
 
 
-def test_main_newton_x0_sin_por_defecto(monkeypatch, capsys):
-    # En Newton, la linea vacia en x0 se rechaza y se vuelve a pedir.
-    salida, llamadas = _ejecutar(monkeypatch, capsys, ["4", "", "1,5 3,5", "", "", "0"])
+# Newton: los seis sistemas de newton2x2.SISTEMAS. El 1 es el del cuaderno y
+# los 2 a 6 son los ejercicios 1 a 5 de NEWTON-RAPHSON_2X2.pdf, diapositivas
+# 10 y 11. Filas finales calculadas con newton_2x2 por Ricardo.
+def test_main_newton_sistema_6_sin_x0_por_defecto(monkeypatch, capsys):
+    # El sistema 6 no tiene x0 en la diapositiva: la linea vacia se rechaza y
+    # se vuelve a pedir.
+    salida, llamadas = _ejecutar(monkeypatch, capsys, ["4", "6", "", "1 3", "", "", "0"])
+    assert llamadas == 7
+    assert _empieza_por(salida, ["4", "1.150519", "3.411203"])
+
+
+def test_main_newton_sistema_1_enter_en_todo(monkeypatch, capsys):
+    salida, llamadas = _ejecutar(monkeypatch, capsys, ["4", "", "", "", "", "0"])
     assert llamadas == 6
     assert _empieza_por(salida, ["4", "2.000000", "3.000000"])
     assert "Convergió" in salida
+
+
+def test_main_newton_sistema_4_enter_en_todo(monkeypatch, capsys):
+    # Sistema 4 = ejercicio 3, desde (1, 1).
+    salida, llamadas = _ejecutar(monkeypatch, capsys, ["4", "4", "", "", "", "0"])
+    assert llamadas == 6
+    assert _empieza_por(salida, ["5", "1.004169", "1.729637"])
+
+
+def test_main_newton_sistema_invalido_se_vuelve_a_pedir(monkeypatch, capsys):
+    salida, llamadas = _ejecutar(monkeypatch, capsys, ["4", "9", "1", "", "", "", "0"])
+    assert llamadas == 7
+    assert _empieza_por(salida, ["4", "2.000000", "3.000000"])
+
+
+def test_main_newton_sistema_5_cero_sin_signo(monkeypatch, capsys):
+    # Sistema 5 = ejercicio 4, desde (pi/9, pi/6): converge a (0, pi/4) y el x
+    # de k = 5 sale negativo por redondeo. Se imprime sin signo.
+    salida, llamadas = _ejecutar(monkeypatch, capsys, ["4", "5", "", "", "", "0"])
+    assert llamadas == 6
+    assert _empieza_por(salida, ["5", "0.000000", "0.785398"])
+
+
+def test_main_newton_desbordamiento_muestra_error(monkeypatch, capsys):
+    # Sistema 4 = ejercicio 3 (e^x): math.exp(800) lanza OverflowError en la
+    # primera evaluacion. main captura ValueError y ArithmeticError.
+    salida, llamadas = _ejecutar(monkeypatch, capsys, ["4", "4", "800 0", "", "", "0"])
+    assert llamadas == 6
+    assert "Error:" in salida

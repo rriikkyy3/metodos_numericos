@@ -505,3 +505,37 @@ def test_leer_vector_con_por_defecto_acepta_valores(monkeypatch):
     llamadas = _simular_input(monkeypatch, ["1 2,5 -3"])
     assert leer_vector(3, "x0: ", [0, 0, 0]) == pytest.approx([1.0, 2.5, -3.0], abs=1e-12)
     assert len(llamadas) == 1
+
+
+# Cero negativo: un valor que se redondea a cero se imprime sin signo.
+def test_imprimir_tabla_cero_negativo_sin_signo(capsys):
+    historial = [
+        (0, [-1e-9, 1.0], None),
+        (1, [-0.0, 2.0], 1.0),
+    ]
+    imprimir_tabla(historial)
+    assert [linea.split() for linea in _lineas_impresas(capsys)] == [
+        ["k", "x1", "x2", "error"],
+        ["0", "0.000000", "1.000000", "-"],
+        ["1", "0.000000", "2.000000", "1.000000"],
+    ]
+
+
+def test_imprimir_matriz_cero_negativo_sin_signo(capsys):
+    # -4e-7 se redondea a cero con 6 decimales; -0.004, con 2.
+    imprimir_matriz([[-1e-9, -0.0, -4e-7]])
+    assert [linea.split() for linea in _lineas_impresas(capsys)] == [
+        ["0.000000", "0.000000", "0.000000"],
+    ]
+    imprimir_matriz([[-0.004, 1.5]], decimales=2)
+    assert [linea.split() for linea in _lineas_impresas(capsys)] == [["0.00", "1.50"]]
+
+
+def test_imprimir_negativo_que_no_redondea_a_cero_conserva_signo(capsys):
+    # -6e-7 se redondea a -0.000001 y -0.006 a -0.01: el signo se queda.
+    imprimir_matriz([[-6e-7, -0.5]])
+    assert [linea.split() for linea in _lineas_impresas(capsys)] == [["-0.000001", "-0.500000"]]
+    imprimir_matriz([[-0.006, -0.5]], decimales=2)
+    assert [linea.split() for linea in _lineas_impresas(capsys)] == [["-0.01", "-0.50"]]
+    imprimir_tabla([(0, [-6e-7, 1.0], None)])
+    assert _lineas_impresas(capsys)[1].split() == ["0", "-0.000001", "1.000000", "-"]
