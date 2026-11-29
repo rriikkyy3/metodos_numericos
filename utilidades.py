@@ -60,7 +60,10 @@ def leer_matriz(n):
 def _formatear(valor, decimales):
     if abs(valor) >= 1e6:
         return f"{valor:.{decimales}e}"
-    return f"{valor:.{decimales}f}"
+    texto = f"{valor:.{decimales}f}"
+    if float(texto) == 0:
+        texto = texto.lstrip("-")
+    return texto
 
 
 def _imprimir_filas(filas):

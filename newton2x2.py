@@ -1,3 +1,6 @@
+import math
+
+
 def f_cuaderno(x, y):
     f1 = x**2 + x * y - 10
     f2 = y + 3 * x * y**2 - 57
@@ -32,3 +35,104 @@ def newton_2x2(F, J, x0, tolerancia, max_iteraciones=100):
             break
         x = x_nuevo
     return historial
+
+
+def f_ejercicio_1(x, y):
+    f1 = x**2 + y**3 - 5
+    f2 = x * math.sin(x) - y * math.cos(x) - 1
+    return [f1, f2]
+
+
+def jacobiano_ejercicio_1(x, y):
+    return [
+        [2 * x, 3 * y**2],
+        [math.sin(x) + x * math.cos(x) + y * math.sin(x), -math.cos(x)],
+    ]
+
+
+def f_ejercicio_2(x, y):
+    if x * y <= 0:
+        raise ValueError("ln(xy) no está definido: el producto xy debe ser positivo.")
+    f1 = math.log(x * y) + x**2 * y**2 - 8
+    f2 = x**2 - y**3 - 9
+    return [f1, f2]
+
+
+def jacobiano_ejercicio_2(x, y):
+    return [
+        [1 / x + 2 * x * y**2, 1 / y + 2 * x**2 * y],
+        [2 * x, -3 * y**2],
+    ]
+
+
+def f_ejercicio_3(x, y):
+    f1 = x**2 + y**2 - 4
+    f2 = math.exp(x) - y - 1
+    return [f1, f2]
+
+
+def jacobiano_ejercicio_3(x, y):
+    return [[2 * x, 2 * y], [math.exp(x), -1.0]]
+
+
+def f_ejercicio_4(x, y):
+    f1 = 2 * math.cos(x) - math.sqrt(2) * math.cos(y) - 1
+    f2 = 2 * math.sin(x) - math.sqrt(2) * math.sin(y) + 1
+    return [f1, f2]
+
+
+def jacobiano_ejercicio_4(x, y):
+    return [
+        [-2 * math.sin(x), math.sqrt(2) * math.sin(y)],
+        [2 * math.cos(x), -math.sqrt(2) * math.cos(y)],
+    ]
+
+
+def f_ejercicio_5(x, y):
+    f1 = x**2 + y**2 - 3.6**2
+    f2 = (x - 5) ** 2 + (y - 2) ** 2 - 4.1**2
+    return [f1, f2]
+
+
+def jacobiano_ejercicio_5(x, y):
+    return [[2 * x, 2 * y], [2 * (x - 5), 2 * (y - 2)]]
+
+
+SISTEMAS = [
+    (
+        "x^2 + xy - 10 = 0 ; y + 3xy^2 - 57 = 0",
+        f_cuaderno,
+        jacobiano_cuaderno,
+        [1.5, 3.5],
+    ),
+    (
+        "x^2 + y^3 = 5 ; x sen(x) - y cos(x) - 1 = 0",
+        f_ejercicio_1,
+        jacobiano_ejercicio_1,
+        [1.0, 1.0],
+    ),
+    (
+        "ln(xy) + x^2 y^2 = 8 ; x^2 - y^3 = 9",
+        f_ejercicio_2,
+        jacobiano_ejercicio_2,
+        [2.0, 2.0],
+    ),
+    (
+        "x^2 + y^2 = 4 ; e^x - y = 1",
+        f_ejercicio_3,
+        jacobiano_ejercicio_3,
+        [1.0, 1.0],
+    ),
+    (
+        "2 cos(x) - raiz(2) cos(y) = 1 ; 2 sen(x) - raiz(2) sen(y) = -1 (radianes)",
+        f_ejercicio_4,
+        jacobiano_ejercicio_4,
+        [math.pi / 9, math.pi / 6],
+    ),
+    (
+        "x^2 + y^2 = 3.6^2 ; (x - 5)^2 + (y - 2)^2 = 4.1^2",
+        f_ejercicio_5,
+        jacobiano_ejercicio_5,
+        None,
+    ),
+]

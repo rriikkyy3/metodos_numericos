@@ -1,6 +1,6 @@
 from iterativos import gauss_seidel, jacobi
 from lu import factorizar_lu, sustitucion_adelante, sustitucion_atras
-from newton2x2 import f_cuaderno, jacobiano_cuaderno, newton_2x2
+from newton2x2 import SISTEMAS, newton_2x2
 from utilidades import (
     es_diagonal_dominante,
     imprimir_matriz,
@@ -82,10 +82,21 @@ def opcion_gauss_seidel():
 
 
 def opcion_newton():
-    print("Sistema: x^2 + xy - 10 = 0 ; y + 3xy^2 - 57 = 0")
-    x0 = leer_vector(2, "Punto inicial (x y): ")
+    cantidad = len(SISTEMAS)
+    print("Sistemas disponibles:")
+    for i in range(cantidad):
+        print(f"  {i + 1}. {SISTEMAS[i][0]}")
+    numero = leer_entero(f"Sistema (1 a {cantidad}, Enter = 1): ", 1, 1)
+    while numero > cantidad:
+        numero = leer_entero(f"Escribe un número de 1 a {cantidad}: ", 1, 1)
+    descripcion, F, J, x0_sugerido = SISTEMAS[numero - 1]
+    if x0_sugerido is None:
+        mensaje = "Punto inicial (x y): "
+    else:
+        mensaje = "Punto inicial (x y, Enter = el de la diapositiva): "
+    x0 = leer_vector(2, mensaje, x0_sugerido)
     tolerancia, max_iteraciones = leer_parada()
-    historial = newton_2x2(f_cuaderno, jacobiano_cuaderno, x0, tolerancia, max_iteraciones)
+    historial = newton_2x2(F, J, x0, tolerancia, max_iteraciones)
     mostrar_iteraciones(historial, tolerancia)
 
 
@@ -112,7 +123,7 @@ def main():
                 opcion_newton()
             else:
                 print("Opción no válida.")
-        except ValueError as error:
+        except (ValueError, ArithmeticError) as error:
             print(f"Error: {error}")
 
 
