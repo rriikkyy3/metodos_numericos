@@ -1,6 +1,8 @@
 from iterativos import gauss_seidel, jacobi
 from lu import factorizar_lu, sustitucion_adelante, sustitucion_atras
+from ejemplos import EJEMPLOS
 from newton2x2 import SISTEMAS, newton_2x2
+from presentacion import mostrar_ejemplo
 from utilidades import (
     es_diagonal_dominante,
     imprimir_matriz,
@@ -101,15 +103,15 @@ def opcion_newton():
     mostrar_iteraciones(historial, tolerancia)
 
 
-def main():
+def menu_resolver():
     while True:
         print()
-        print("Métodos numéricos")
+        print("Resolver un sistema propio")
         print("1. Factorización LU")
         print("2. Jacobi")
         print("3. Gauss-Seidel / SOR")
         print("4. Newton-Raphson 2x2")
-        print("0. Salir")
+        print("0. Volver")
         opcion = input("Opción: ").strip()
         if opcion == "0":
             break
@@ -126,6 +128,64 @@ def main():
                 print("Opción no válida.")
         except (ValueError, ArithmeticError) as error:
             print(f"Error: {error}")
+
+
+METODOS = [
+    ("lu", "Factorización LU"),
+    ("jacobi", "Jacobi"),
+    ("gauss_seidel", "Gauss-Seidel"),
+    ("sor", "SOR"),
+    ("newton", "Newton-Raphson 2x2"),
+]
+
+
+def recorrer_ejemplos(metodo):
+    lista = EJEMPLOS[metodo]
+    total = len(lista)
+    for i in range(total):
+        mostrar_ejemplo(metodo, lista[i], i + 1, total)
+        print()
+        if i + 1 < total:
+            respuesta = input("Enter para el siguiente, 0 para volver: ")
+        else:
+            respuesta = input("No hay más en este método. Enter para volver: ")
+        if respuesta.strip() == "0":
+            break
+
+
+def menu_ejemplos():
+    while True:
+        print()
+        print("Casos de clase, por método")
+        for i in range(len(METODOS)):
+            clave, nombre = METODOS[i]
+            print(f"{i + 1}. {nombre} ({len(EJEMPLOS[clave])})")
+        print("0. Volver")
+        opcion = input("Método: ").strip()
+        if opcion == "0":
+            break
+        if opcion in ("1", "2", "3", "4", "5"):
+            recorrer_ejemplos(METODOS[int(opcion) - 1][0])
+        else:
+            print("Opción no válida.")
+
+
+def main():
+    while True:
+        print()
+        print("Métodos numéricos")
+        print("1. Ver los casos de clase resueltos")
+        print("2. Resolver un sistema propio")
+        print("0. Salir")
+        opcion = input("Opción: ").strip()
+        if opcion == "0":
+            break
+        if opcion == "1":
+            menu_ejemplos()
+        elif opcion == "2":
+            menu_resolver()
+        else:
+            print("Opción no válida.")
 
 
 if __name__ == "__main__":
