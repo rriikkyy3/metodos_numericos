@@ -30,6 +30,7 @@ def leer_parada():
 def avisar_dominancia(A):
     if not es_diagonal_dominante(A):
         print("Aviso: la matriz no es diagonal dominante; el método puede no converger.")
+        print("Si no converge, prueba a reordenar las ecuaciones.")
 
 
 def mostrar_iteraciones(historial, tolerancia):
@@ -50,15 +51,15 @@ def opcion_lu():
         L, U = factorizar_lu(A, "doolittle")
     else:
         L, U = factorizar_lu(A, "crout")
-    d = sustitucion_adelante(L, b)
-    x = sustitucion_atras(U, d)
+    y = sustitucion_adelante(L, b)
+    x = sustitucion_atras(U, y)
     print("L:")
     imprimir_matriz(L)
     print("U:")
     imprimir_matriz(U)
-    print("d (solución de L d = b):")
-    imprimir_matriz([d])
-    print("x (solución de U x = d):")
+    print("y (solución de L y = b):")
+    imprimir_matriz([y])
+    print("x (solución de U x = y):")
     imprimir_matriz([x])
 
 

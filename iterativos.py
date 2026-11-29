@@ -4,7 +4,9 @@ from utilidades import error_maximo
 def _revisar_diagonal(A):
     for i in range(len(A)):
         if A[i][i] == 0:
-            raise ValueError(f"Cero en la diagonal, fila {i + 1}.")
+            raise ValueError(
+                f"Cero en la diagonal, fila {i + 1}. Prueba a reordenar las ecuaciones."
+            )
 
 
 def jacobi(A, b, x0, tolerancia, max_iteraciones=100):
