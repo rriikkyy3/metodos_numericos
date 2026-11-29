@@ -14,14 +14,19 @@ def _aumentada(A, b):
     return filas
 
 
+def _punto(x):
+    return "(" + ", ".join(f"{v:g}" for v in x) + ")"
+
+
 def _mostrar_tabla(historial, tolerancia):
     k, x, error = historial[-1]
     if error is not None and error < tolerancia:
         imprimir_tabla(historial)
-        print(f"Convergió en {k} iteraciones.")
+        print(f"Convergió en {k} iteraciones: el último error, {error:.2e}, es menor que {tolerancia:g}.")
     else:
         imprimir_tabla(historial[:11])
-        print(f"No convergió en {k} iteraciones. Se muestran las 10 primeras.")
+        print(f"No convergió en {k} iteraciones: el último error es {error:.2e}.")
+        print("Se muestran las 10 primeras.")
 
 
 def _mostrar_lu(ejemplo):
@@ -62,14 +67,14 @@ def _mostrar_iterativo(metodo, ejemplo):
     if not es_diagonal_dominante(A):
         print("Aviso: la matriz no es diagonal dominante; el método puede no converger.")
     if metodo == "jacobi":
-        print(f"Jacobi desde x0 = {x0}, con tolerancia {tolerancia}.")
+        print(f"Jacobi desde x0 = {_punto(x0)}, con tolerancia {tolerancia:g}.")
         historial = jacobi(A, b, x0, tolerancia)
     elif metodo == "gauss_seidel":
-        print(f"Gauss-Seidel desde x0 = {x0}, con tolerancia {tolerancia}.")
+        print(f"Gauss-Seidel desde x0 = {_punto(x0)}, con tolerancia {tolerancia:g}.")
         historial = gauss_seidel(A, b, x0, tolerancia)
     else:
         w = ejemplo["w"]
-        print(f"SOR con w = {w} desde x0 = {x0}, con tolerancia {tolerancia}.")
+        print(f"SOR con w = {w:g} desde x0 = {_punto(x0)}, con tolerancia {tolerancia:g}.")
         historial = gauss_seidel(A, b, x0, tolerancia, w=w)
     _mostrar_tabla(historial, tolerancia)
     print("Solución exacta por LU, para comparar:")
@@ -80,7 +85,7 @@ def _mostrar_newton(ejemplo):
     descripcion, F, J, x0_sugerido = SISTEMAS[ejemplo["sistema"]]
     x0 = ejemplo["x0"]
     tolerancia = ejemplo["tolerancia"]
-    print(f"Newton-Raphson desde x0 = {x0}, con tolerancia {tolerancia}.")
+    print(f"Newton-Raphson desde x0 = {_punto(x0)}, con tolerancia {tolerancia:g}.")
     historial = newton_2x2(F, J, x0, tolerancia)
     _mostrar_tabla(historial, tolerancia)
 

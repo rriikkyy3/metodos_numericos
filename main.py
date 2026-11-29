@@ -39,9 +39,11 @@ def mostrar_iteraciones(historial, tolerancia):
     imprimir_tabla(historial)
     k, x, error = historial[-1]
     if error is not None and error < tolerancia:
-        print(f"Convergió en {k} iteraciones.")
+        print(f"Convergió en {k} iteraciones: el último error, {error:.2e}, es menor que {tolerancia:g}.")
+    elif error is None:
+        print("No convergió: no se hizo ninguna iteración.")
     else:
-        print(f"No convergió en {k} iteraciones.")
+        print(f"No convergió en {k} iteraciones: el último error es {error:.2e}.")
 
 
 def opcion_lu():
