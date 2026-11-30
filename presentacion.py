@@ -1,3 +1,5 @@
+import math
+
 from ejemplos import reordenar
 from iterativos import gauss_seidel, jacobi
 from lu import factorizar_lu, resolver_lu, sustitucion_adelante, sustitucion_atras
@@ -25,8 +27,27 @@ def _punto(x):
     return "(" + ", ".join(_g(v) for v in x) + ")"
 
 
-def _imprimir_corchetes(M):
-    textos = [[_g(v) for v in fila] for fila in M]
+def _n(valor, decimales=8):
+    if valor == 0:
+        return "0"
+    if not math.isfinite(valor) or abs(valor) < 10 ** (2 - decimales):
+        return f"{valor:.3g}"
+    texto = f"{valor:.{decimales}f}".rstrip("0").rstrip(".")
+    if texto == "-0":
+        texto = "0"
+    return texto
+
+
+def _decimales(tolerancia):
+    return max(8, math.ceil(-math.log10(tolerancia) - 1e-9) + 2)
+
+
+def _punto_n(x, decimales=8):
+    return "(" + ", ".join(_n(v, decimales) for v in x) + ")"
+
+
+def _imprimir_corchetes(M, decimales=8):
+    textos = [[_n(v, decimales) for v in fila] for fila in M]
     columnas = len(textos[0])
     anchos = [max(len(fila[j]) for fila in textos) for j in range(columnas)]
     for fila in textos:
@@ -36,26 +57,26 @@ def _imprimir_corchetes(M):
 
 def _desarrollar_adelante(L, b, y):
     for i in range(len(b)):
-        expresion = _g(b[i])
+        expresion = _n(b[i])
         for j in range(i):
             if L[i][j] != 0:
-                expresion += f" - ({_g(L[i][j])})({_g(y[j])})"
+                expresion += f" - ({_n(L[i][j])})({_n(y[j])})"
         if L[i][i] != 1:
-            expresion = f"({expresion}) / ({_g(L[i][i])})"
-        if expresion == _g(y[i]):
-            print(f"  y{i + 1} = {_g(y[i])}")
+            expresion = f"({expresion}) / ({_n(L[i][i])})"
+        if expresion == _n(y[i]):
+            print(f"  y{i + 1} = {_n(y[i])}")
         else:
-            print(f"  y{i + 1} = {expresion} = {_g(y[i])}")
+            print(f"  y{i + 1} = {expresion} = {_n(y[i])}")
 
 
 def _desarrollar_atras(U, y, x):
     n = len(y)
     for i in range(n - 1, -1, -1):
-        expresion = _g(y[i])
+        expresion = _n(y[i])
         for j in range(i + 1, n):
             if U[i][j] != 0:
-                expresion += f" - ({_g(U[i][j])})({_g(x[j])})"
-        print(f"  x{i + 1} = ({expresion}) / ({_g(U[i][i])}) = {_g(x[i])}")
+                expresion += f" - ({_n(U[i][j])})({_n(x[j])})"
+        print(f"  x{i + 1} = ({expresion}) / ({_n(U[i][i])}) = {_n(x[i])}")
 
 
 def _visibles(historial, tolerancia):
@@ -65,29 +86,29 @@ def _visibles(historial, tolerancia):
     return historial[:11]
 
 
-def _desarrollar_iterativo(metodo, A, b, w, historial):
+def _desarrollar_iterativo(metodo, A, b, w, historial, d):
     n = len(b)
     for k in range(1, len(historial)):
         anterior = historial[k - 1][1]
         nuevo = historial[k][1]
         print(f"  Iteración {k}:")
         for i in range(n):
-            expresion = _g(b[i])
+            expresion = _n(b[i], d)
             for j in range(n):
                 if j != i and A[i][j] != 0:
                     if metodo != "jacobi" and j < i:
                         valor = nuevo[j]
                     else:
                         valor = anterior[j]
-                    expresion += f" - ({_g(A[i][j])})({_g(valor)})"
-            expresion = f"({expresion}) / ({_g(A[i][i])})"
+                    expresion += f" - ({_n(A[i][j], d)})({_n(valor, d)})"
+            expresion = f"({expresion}) / ({_n(A[i][i], d)})"
             if metodo == "sor":
-                expresion = f"(1 - {_g(w)})({_g(anterior[i])}) + {_g(w)} {expresion}"
-            print(f"    x{i + 1} = {expresion} = {_g(nuevo[i])}")
+                expresion = f"(1 - {_n(w, d)})({_n(anterior[i], d)}) + {_n(w, d)} {expresion}"
+            print(f"    x{i + 1} = {expresion} = {_n(nuevo[i], d)}")
         print(f"    error = {_g(historial[k][2])}")
 
 
-def _desarrollar_newton(F, J, historial):
+def _desarrollar_newton(F, J, historial, d):
     for k in range(1, len(historial)):
         anterior = historial[k - 1][1]
         nuevo = historial[k][1]
@@ -97,15 +118,15 @@ def _desarrollar_newton(F, J, historial):
         det = jacobiano[0][0] * jacobiano[1][1] - jacobiano[0][1] * jacobiano[1][0]
         dx = inversa[0][0] * f[0] + inversa[0][1] * f[1]
         dy = inversa[1][0] * f[0] + inversa[1][1] * f[1]
-        print(f"  Iteración {k}, desde x{k - 1} = {_punto(anterior)}:")
-        print(f"    F(x{k - 1}) = {_punto(f)}")
-        print(f"    J(x{k - 1}):")
-        _imprimir_corchetes(jacobiano)
-        print(f"    det J = {_g(det)}")
+        print(f"  Iteración {k}, desde X{k - 1} = {_punto_n(anterior, d)}:")
+        print(f"    F(X{k - 1}) = {_punto_n(f, d)}")
+        print(f"    J(X{k - 1}):")
+        _imprimir_corchetes(jacobiano, d)
+        print(f"    det J = {_n(det, d)}")
         print("    Inversa de J:")
-        _imprimir_corchetes(inversa)
-        print(f"    J^-1 F = {_punto([dx, dy])}")
-        print(f"    x{k} = x{k - 1} - J^-1 F = {_punto(nuevo)}")
+        _imprimir_corchetes(inversa, d)
+        print(f"    J^-1 F = {_punto_n([dx, dy], d)}")
+        print(f"    X{k} = X{k - 1} - J^-1 F = {_punto_n(nuevo, d)}")
         print(f"    error = {_g(historial[k][2])}")
 
 
@@ -136,7 +157,7 @@ def _mostrar_lu(ejemplo):
         q = pasos[i]["fila"] + 1
         p = pasos[i]["pivote"] + 1
         lam = pasos[i]["lam"]
-        print(f"  Paso {i + 1}: f{q} += {_g(lam)} f{p}, y L{q}{p} = {_g(-lam)}")
+        print(f"  Paso {i + 1}: f{q} += {_n(lam)} f{p}, y L{q}{p} = {_n(-lam)}")
         _imprimir_corchetes(pasos[i]["U"])
     print("L:")
     imprimir_matriz(L)
@@ -184,7 +205,8 @@ def _mostrar_iterativo(metodo, ejemplo):
         print(f"SOR con w = {w:g} desde x0 = {_punto(x0)}, con tolerancia {tolerancia:g}.")
         historial = gauss_seidel(A, b, x0, tolerancia, w=w)
     print("Desarrollo de cada iteración:")
-    _desarrollar_iterativo(metodo, A, b, w, _visibles(historial, tolerancia))
+    d = _decimales(tolerancia)
+    _desarrollar_iterativo(metodo, A, b, w, _visibles(historial, tolerancia), d)
     print("Resumen:")
     _mostrar_tabla(historial, tolerancia)
     print("Solución exacta por LU, para comparar:")
@@ -195,10 +217,11 @@ def _mostrar_newton(ejemplo):
     descripcion, F, J, x0_sugerido = SISTEMAS[ejemplo["sistema"]]
     x0 = ejemplo["x0"]
     tolerancia = ejemplo["tolerancia"]
-    print(f"Newton-Raphson desde x0 = {_punto(x0)}, con tolerancia {tolerancia:g}.")
+    print(f"Newton-Raphson desde X0 = {_punto_n(x0)}, con tolerancia {tolerancia:g}.")
     historial = newton_2x2(F, J, x0, tolerancia)
     print("Desarrollo de cada iteración:")
-    _desarrollar_newton(F, J, _visibles(historial, tolerancia))
+    d = _decimales(tolerancia)
+    _desarrollar_newton(F, J, _visibles(historial, tolerancia), d)
     print("Resumen:")
     _mostrar_tabla(historial, tolerancia)
 
