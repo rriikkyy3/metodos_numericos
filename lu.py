@@ -1,4 +1,8 @@
-def _doolittle(A):
+def _copiar(M):
+    return [list(fila) for fila in M]
+
+
+def _doolittle(A, pasos=None):
     n = len(A)
     U = [[float(v) for v in fila] for fila in A]
     L = [[0.0] * n for _ in range(n)]
@@ -9,10 +13,16 @@ def _doolittle(A):
             raise ValueError(f"Pivote cero en la fila {p + 1}.")
         for q in range(p + 1, n):
             lam = -U[q][p] / U[p][p]
+            if lam == 0:
+                lam = 0.0
             for j in range(p + 1, n):
                 U[q][j] += lam * U[p][j]
             U[q][p] = 0.0
             L[q][p] = -lam
+            if pasos is not None:
+                pasos.append(
+                    {"fila": q, "pivote": p, "lam": lam, "U": _copiar(U), "L": _copiar(L)}
+                )
     return L, U
 
 
@@ -33,9 +43,9 @@ def _crout(A):
     return L, U
 
 
-def factorizar_lu(A, variante="doolittle"):
+def factorizar_lu(A, variante="doolittle", pasos=None):
     if variante == "doolittle":
-        return _doolittle(A)
+        return _doolittle(A, pasos)
     if variante == "crout":
         return _crout(A)
     raise ValueError(f"Variante desconocida: {variante}")
