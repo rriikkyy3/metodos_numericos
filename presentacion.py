@@ -1,7 +1,7 @@
 from ejemplos import reordenar
 from iterativos import gauss_seidel, jacobi
 from lu import factorizar_lu, resolver_lu, sustitucion_adelante, sustitucion_atras
-from newton2x2 import SISTEMAS, newton_2x2
+from newton2x2 import SISTEMAS, inversa_2x2, newton_2x2
 from utilidades import es_diagonal_dominante, imprimir_matriz, imprimir_tabla
 
 SEPARADOR = "-" * 64
@@ -56,6 +56,57 @@ def _desarrollar_atras(U, y, x):
             if U[i][j] != 0:
                 expresion += f" - ({_g(U[i][j])})({_g(x[j])})"
         print(f"  x{i + 1} = ({expresion}) / ({_g(U[i][i])}) = {_g(x[i])}")
+
+
+def _visibles(historial, tolerancia):
+    k, x, error = historial[-1]
+    if error is not None and error < tolerancia:
+        return historial
+    return historial[:11]
+
+
+def _desarrollar_iterativo(metodo, A, b, w, historial):
+    n = len(b)
+    for k in range(1, len(historial)):
+        anterior = historial[k - 1][1]
+        nuevo = historial[k][1]
+        print(f"  Iteración {k}:")
+        for i in range(n):
+            expresion = _g(b[i])
+            for j in range(n):
+                if j != i and A[i][j] != 0:
+                    if metodo != "jacobi" and j < i:
+                        valor = nuevo[j]
+                    else:
+                        valor = anterior[j]
+                    expresion += f" - ({_g(A[i][j])})({_g(valor)})"
+            expresion = f"({expresion}) / ({_g(A[i][i])})"
+            if metodo == "sor":
+                expresion = f"(1 - {_g(w)})({_g(anterior[i])}) + {_g(w)} {expresion}"
+            print(f"    x{i + 1} = {expresion} = {_g(nuevo[i])}")
+        print(f"    error = {_g(historial[k][2])}")
+
+
+def _desarrollar_newton(F, J, historial):
+    for k in range(1, len(historial)):
+        anterior = historial[k - 1][1]
+        nuevo = historial[k][1]
+        f = F(anterior[0], anterior[1])
+        jacobiano = J(anterior[0], anterior[1])
+        inversa = inversa_2x2(jacobiano)
+        det = jacobiano[0][0] * jacobiano[1][1] - jacobiano[0][1] * jacobiano[1][0]
+        dx = inversa[0][0] * f[0] + inversa[0][1] * f[1]
+        dy = inversa[1][0] * f[0] + inversa[1][1] * f[1]
+        print(f"  Iteración {k}, desde x{k - 1} = {_punto(anterior)}:")
+        print(f"    F(x{k - 1}) = {_punto(f)}")
+        print(f"    J(x{k - 1}):")
+        _imprimir_corchetes(jacobiano)
+        print(f"    det J = {_g(det)}")
+        print("    Inversa de J:")
+        _imprimir_corchetes(inversa)
+        print(f"    J^-1 F = {_punto([dx, dy])}")
+        print(f"    x{k} = x{k - 1} - J^-1 F = {_punto(nuevo)}")
+        print(f"    error = {_g(historial[k][2])}")
 
 
 def _mostrar_tabla(historial, tolerancia):
@@ -121,6 +172,7 @@ def _mostrar_iterativo(metodo, ejemplo):
         imprimir_matriz(_aumentada(A, b))
     if not es_diagonal_dominante(A):
         print("Aviso: la matriz no es diagonal dominante; el método puede no converger.")
+    w = 1
     if metodo == "jacobi":
         print(f"Jacobi desde x0 = {_punto(x0)}, con tolerancia {tolerancia:g}.")
         historial = jacobi(A, b, x0, tolerancia)
@@ -131,6 +183,9 @@ def _mostrar_iterativo(metodo, ejemplo):
         w = ejemplo["w"]
         print(f"SOR con w = {w:g} desde x0 = {_punto(x0)}, con tolerancia {tolerancia:g}.")
         historial = gauss_seidel(A, b, x0, tolerancia, w=w)
+    print("Desarrollo de cada iteración:")
+    _desarrollar_iterativo(metodo, A, b, w, _visibles(historial, tolerancia))
+    print("Resumen:")
     _mostrar_tabla(historial, tolerancia)
     print("Solución exacta por LU, para comparar:")
     imprimir_matriz([resolver_lu(A, b)])
@@ -142,6 +197,9 @@ def _mostrar_newton(ejemplo):
     tolerancia = ejemplo["tolerancia"]
     print(f"Newton-Raphson desde x0 = {_punto(x0)}, con tolerancia {tolerancia:g}.")
     historial = newton_2x2(F, J, x0, tolerancia)
+    print("Desarrollo de cada iteración:")
+    _desarrollar_newton(F, J, _visibles(historial, tolerancia))
+    print("Resumen:")
     _mostrar_tabla(historial, tolerancia)
 
 
