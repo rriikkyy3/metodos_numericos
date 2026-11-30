@@ -4,7 +4,7 @@ import re
 import pytest
 
 from ejemplos import EJEMPLOS, reordenar
-from lu import resolver_lu
+from lu import factorizar_lu, resolver_lu, sustitucion_adelante, sustitucion_atras
 from presentacion import mostrar_ejemplo
 
 
@@ -205,6 +205,232 @@ def test_mostrar_lu_4_muebles_solucion_negativa_y_nota(monkeypatch, capsys):
     lineas = _mostrar(monkeypatch, capsys, "lu", 3)
     assert _filas_numericas(lineas, 3)[-1] == ["30.000000", "-15.000000", "45.000000"]
     assert any(linea.startswith("Nota:") for linea in lineas)
+
+
+# LU paso a paso: la eliminación entre la matriz inicial y "L:", las
+# sustituciones después de U y la comprobación al final. Los números de estas
+# líneas van en formato "{:g}".
+PASO = re.compile(r"Paso (\d+):")
+
+# FACTORIZACION_L_U_.pdf, diapositiva 7: operación, multiplicador que entra en
+# L y la U que queda, calculada a mano.
+PASOS_DIAPOSITIVA_7 = [
+    ("Paso 1: f2 += 2 f1", "L21 = -2", [[-2, 4, -1], [0, 3, 2], [-6, -3, -14]]),
+    ("Paso 2: f3 += -3 f1", "L31 = 3", [[-2, 4, -1], [0, 3, 2], [0, -15, -11]]),
+    ("Paso 3: f3 += 5 f2", "L32 = -5", U_DIAPOSITIVA_7),
+]
+
+# Diapositivas 8 a 10.
+PASOS_DIAPOSITIVAS_8_A_10 = [
+    ("Paso 1: f2 += 2 f1", "L21 = -2"),
+    ("Paso 2: f3 += -3 f1", "L31 = 3"),
+    ("Paso 3: f3 += 1 f2", "L32 = -1"),
+]
+U_DIAPOSITIVAS_8_A_10 = [[2, -3, 1], [0, 3, 4], [0, 0, -1]]
+
+
+def _g(valor):
+    """El valor en formato "{:g}", con el cero sin signo."""
+    return f"{valor + 0.0:g}"
+
+
+def _entre_corchetes(filas):
+    """Las filas como van en el desarrollo: "[ 2 -3 1 ]", ya en tokens."""
+    return [["[", *[_g(valor) for valor in fila], "]"] for fila in filas]
+
+
+def _lineas_de_paso(lineas):
+    return [linea for linea in lineas if PASO.search(linea)]
+
+
+def _matriz_del_paso(lineas, numero, n=3):
+    """Las n lineas no vacias que siguen a la linea de ese paso."""
+    inicio = _indice(lineas, lambda linea: f"Paso {numero}:" in linea)
+    return [linea for linea in lineas[inicio + 1 :] if linea != ""][:n]
+
+
+def _sustituciones(lineas, letra, n=3):
+    """Las lineas que empiezan por "y1 =", "y2 =", ... (o x), en tokens y en su orden."""
+    inicios = [[f"{letra}{i}", "="] for i in range(1, n + 1)]
+    return [linea.split() for linea in lineas if linea.split()[:2] in inicios]
+
+
+def _comprobaciones(lineas):
+    return [linea for linea in lineas if linea.startswith("Comprobación:")]
+
+
+def test_mostrar_lu_2_pasos_diapositiva_7(monkeypatch, capsys):
+    lineas = _mostrar(monkeypatch, capsys, "lu", 1)
+    pasos = _lineas_de_paso(lineas)
+    assert len(pasos) == 3
+    for numero, (linea, (operacion, multiplicador, U)) in enumerate(zip(pasos, PASOS_DIAPOSITIVA_7), 1):
+        assert operacion in linea
+        assert multiplicador in linea
+        filas = [fila.split() for fila in _matriz_del_paso(lineas, numero)]
+        assert filas == _entre_corchetes(U), operacion
+
+
+def test_mostrar_lu_3_pasos_diapositivas_8_a_10(monkeypatch, capsys):
+    lineas = _mostrar(monkeypatch, capsys, "lu", 2)
+    pasos = _lineas_de_paso(lineas)
+    assert len(pasos) == 3
+    for linea, (operacion, multiplicador) in zip(pasos, PASOS_DIAPOSITIVAS_8_A_10):
+        assert operacion in linea
+        assert multiplicador in linea
+    filas = [fila.split() for fila in _matriz_del_paso(lineas, 3)]
+    assert filas == _entre_corchetes(U_DIAPOSITIVAS_8_A_10)
+
+
+def test_mostrar_lu_tres_pasos_antes_de_L_en_los_6(monkeypatch, capsys):
+    # Exactamente 3 líneas de paso, numeradas 1, 2 y 3, después de la matriz
+    # inicial (A, o [A | b] si hay b) y antes de "L:".
+    for i, ejemplo in enumerate(EJEMPLOS["lu"]):
+        titulo = ejemplo["titulo"]
+        lineas = _mostrar(monkeypatch, capsys, "lu", i)
+        ancho = 3 if ejemplo["b"] is None else 4
+        matriz = [j for j, linea in enumerate(lineas) if _es_fila_numerica(linea.split(), ancho)][:3]
+        pasos = [j for j, linea in enumerate(lineas) if PASO.search(linea)]
+        assert [int(PASO.search(lineas[j]).group(1)) for j in pasos] == [1, 2, 3], titulo
+        assert matriz[-1] < pasos[0], titulo
+        assert pasos[-1] < _indice(lineas, lambda linea: linea == "L:"), titulo
+
+
+def test_mostrar_lu_pasos_coinciden_con_factorizar_lu(monkeypatch, capsys):
+    # En los 6: cada línea de paso y su matriz son las de factorizar_lu.
+    for i, ejemplo in enumerate(EJEMPLOS["lu"]):
+        titulo = ejemplo["titulo"]
+        pasos = []
+        factorizar_lu(ejemplo["A"], pasos=pasos)
+        lineas = _mostrar(monkeypatch, capsys, "lu", i)
+        impresos = _lineas_de_paso(lineas)
+        assert len(impresos) == len(pasos) == 3, titulo
+        for numero, (linea, paso) in enumerate(zip(impresos, pasos), 1):
+            q, p, lam = paso["fila"], paso["pivote"], paso["lam"]
+            assert f"Paso {numero}: f{q + 1} += {_g(lam)} f{p + 1}" in linea, titulo
+            assert f"L{q + 1}{p + 1} = {_g(-lam)}" in linea, titulo
+            filas = [fila.split() for fila in _matriz_del_paso(lineas, numero)]
+            assert filas == _entre_corchetes(paso["U"]), (titulo, numero)
+
+
+def test_mostrar_lu_matriz_de_cada_paso_alineada(monkeypatch, capsys):
+    # En los 6: las 3 líneas que siguen a cada paso son filas entre corchetes
+    # y miden lo mismo.
+    for i, ejemplo in enumerate(EJEMPLOS["lu"]):
+        titulo = ejemplo["titulo"]
+        lineas = _mostrar(monkeypatch, capsys, "lu", i)
+        for numero in [1, 2, 3]:
+            filas = _matriz_del_paso(lineas, numero)
+            assert len(filas) == 3, (titulo, numero)
+            for fila in filas:
+                tokens = fila.split()
+                assert len(tokens) == 5 and tokens[0] == "[" and tokens[-1] == "]", (titulo, numero)
+            assert len({len(fila) for fila in filas}) == 1, (titulo, numero)
+
+
+def test_mostrar_lu_3_sustituciones(monkeypatch, capsys):
+    # Diapositivas 8 a 10: y = (3, 10, -1) hacia adelante y x = (4, 2, 1) hacia
+    # atrás, de la última incógnita a la primera.
+    lineas = _mostrar(monkeypatch, capsys, "lu", 2)
+    adelante = _sustituciones(lineas, "y")
+    assert [tokens[0] for tokens in adelante] == ["y1", "y2", "y3"]
+    assert [tokens[-2:] for tokens in adelante] == [["=", "3"], ["=", "10"], ["=", "-1"]]
+    atras = _sustituciones(lineas, "x")
+    assert [tokens[0] for tokens in atras] == ["x3", "x2", "x1"]
+    assert [tokens[-2:] for tokens in atras] == [["=", "1"], ["=", "2"], ["=", "4"]]
+
+
+def test_mostrar_lu_sustituciones_en_los_5_con_b(monkeypatch, capsys):
+    # Los valores finales son los de sustitucion_adelante y sustitucion_atras.
+    vistos = 0
+    for i, ejemplo in enumerate(EJEMPLOS["lu"]):
+        if ejemplo["b"] is None:
+            continue
+        titulo = ejemplo["titulo"]
+        L, U = factorizar_lu(ejemplo["A"])
+        y = sustitucion_adelante(L, ejemplo["b"])
+        x = sustitucion_atras(U, y)
+        lineas = _mostrar(monkeypatch, capsys, "lu", i)
+        adelante = _sustituciones(lineas, "y")
+        assert [tokens[0] for tokens in adelante] == ["y1", "y2", "y3"], titulo
+        assert [tokens[-2:] for tokens in adelante] == [["=", _g(valor)] for valor in y], titulo
+        atras = _sustituciones(lineas, "x")
+        assert [tokens[0] for tokens in atras] == ["x3", "x2", "x1"], titulo
+        assert [tokens[-2:] for tokens in atras] == [["=", _g(valor)] for valor in reversed(x)], titulo
+        vistos += 1
+    assert vistos == 5
+
+
+def test_mostrar_lu_comprobacion_en_los_5_con_b(monkeypatch, capsys):
+    # A x vuelve a dar b: una sola línea "Comprobación:" con b como "(3, 4, -2)".
+    vistos = 0
+    for i, ejemplo in enumerate(EJEMPLOS["lu"]):
+        if ejemplo["b"] is None:
+            continue
+        lineas = _mostrar(monkeypatch, capsys, "lu", i)
+        comprobaciones = _comprobaciones(lineas)
+        assert len(comprobaciones) == 1, ejemplo["titulo"]
+        esperado = "(" + ", ".join(_g(valor) for valor in ejemplo["b"]) + ")"
+        assert esperado in comprobaciones[0], ejemplo["titulo"]
+        vistos += 1
+    assert vistos == 5
+    # Diapositivas 8 a 10.
+    assert "(3, 4, -2)" in _comprobaciones(_mostrar(monkeypatch, capsys, "lu", 2))[0]
+
+
+def test_mostrar_lu_2_sin_sustituciones_ni_comprobacion(monkeypatch, capsys):
+    # Diapositiva 7, sin b: solo se factoriza.
+    lineas = _mostrar(monkeypatch, capsys, "lu", 1)
+    assert _sustituciones(lineas, "y") == []
+    assert _sustituciones(lineas, "x") == []
+    assert _comprobaciones(lineas) == []
+
+
+def test_mostrar_lu_orden_general(monkeypatch, capsys):
+    # Muebles tiene de todo: b y nota.
+    lineas = _mostrar(monkeypatch, capsys, "lu", 3)
+    aumentadas = [i for i, linea in enumerate(lineas) if _es_fila_numerica(linea.split(), 4)]
+    assert len(aumentadas) == 3
+    # L, U, y, x.
+    vectores = [i for i, linea in enumerate(lineas) if _es_fila_numerica(linea.split(), 3)]
+    assert len(vectores) == 8
+    posiciones = [
+        aumentadas[0],  # matriz inicial
+        _indice(lineas, lambda linea: "Paso 1:" in linea),
+        _indice(lineas, lambda linea: "Paso 3:" in linea),
+        _indice(lineas, lambda linea: linea == "L:"),
+        vectores[0],  # filas de L
+        vectores[3],  # filas de U
+        _indice(lineas, lambda linea: linea.split()[:2] == ["y1", "="]),
+        _indice(lineas, lambda linea: linea.split()[:2] == ["y3", "="]),
+        vectores[6],  # vector y
+        _indice(lineas, lambda linea: linea.split()[:2] == ["x3", "="]),
+        _indice(lineas, lambda linea: linea.split()[:2] == ["x1", "="]),
+        vectores[7],  # vector x
+        _indice(lineas, lambda linea: linea.startswith("Comprobación:")),
+        _indice(lineas, lambda linea: linea.startswith("Nota:")),
+    ]
+    assert posiciones == sorted(set(posiciones))
+
+
+def test_mostrar_lu_multiplicador_cero_sin_signo(capsys):
+    # Ejemplo inventado, fuera del catálogo: con un cero bajo la diagonal el
+    # multiplicador es -0 / 2 y debe salir "0", no "-0".
+    ejemplo = {
+        "titulo": "Cero bajo la diagonal",
+        "origen": "Inventado para este test",
+        "enunciado": "",
+        "A": [[2, 1, 0], [0, 3, 1], [4, 1, 5]],
+        "b": [1, 2, 3],
+        "nota": "",
+    }
+    capsys.readouterr()
+    assert mostrar_ejemplo("lu", ejemplo, 1, 1) is None
+    lineas = [linea.strip() for linea in capsys.readouterr().out.splitlines()]
+    pasos = _lineas_de_paso(lineas)
+    assert len(pasos) == 3
+    assert "Paso 1: f2 += 0 f1" in pasos[0]
+    assert "L21 = 0" in pasos[0]
+    assert "-0" not in pasos[0]
 
 
 # Jacobi, Gauss-Seidel y SOR.

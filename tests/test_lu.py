@@ -267,3 +267,150 @@ def test_resolver_lu_semillero_robotica():
     x = resolver_lu(A, b)
     assert x == pytest.approx([12, 8, 5], abs=1e-9)
     _assert_A_por_x_da_b(A, x, b, 1e-9)
+
+
+# Desarrollo paso a paso de Doolittle (argumento pasos). Cada paso es una
+# operación de fila f_q += lam * f_p, con fila = q y pivote = p en base 0.
+# Las matrices intermedias de las diapositivas 7 y 8 a 10 de
+# FACTORIZACION_L_U_.pdf están calculadas a mano.
+A_DIAPOSITIVA_7 = [[-2, 4, -1], [4, -5, 4], [-6, -3, -14]]
+A_DIAPOSITIVAS_8_A_10 = [[2, -3, 1], [-4, 9, 2], [6, -12, -2]]
+
+
+def _pasos_de(A, variante="doolittle"):
+    pasos = []
+    factorizar_lu(A, variante, pasos=pasos)
+    return pasos
+
+
+def test_doolittle_pasos_diapositiva_7_operaciones():
+    pasos = _pasos_de(A_DIAPOSITIVA_7)
+    assert [(paso["fila"], paso["pivote"]) for paso in pasos] == [(1, 0), (2, 0), (2, 1)]
+    assert [paso["lam"] for paso in pasos] == pytest.approx([2, -3, 5], abs=1e-12)
+
+
+def test_doolittle_pasos_diapositiva_7_matrices():
+    # La L de cada paso ya incluye el multiplicador de ese paso.
+    esperadas = [
+        ([[-2, 4, -1], [0, 3, 2], [-6, -3, -14]], [[1, 0, 0], [-2, 1, 0], [0, 0, 1]]),
+        ([[-2, 4, -1], [0, 3, 2], [0, -15, -11]], [[1, 0, 0], [-2, 1, 0], [3, 0, 1]]),
+        ([[-2, 4, -1], [0, 3, 2], [0, 0, -1]], [[1, 0, 0], [-2, 1, 0], [3, -5, 1]]),
+    ]
+    pasos = _pasos_de(A_DIAPOSITIVA_7)
+    assert len(pasos) == 3
+    for paso, (U, L) in zip(pasos, esperadas):
+        _assert_filas(paso["U"], U, 1e-12)
+        _assert_filas(paso["L"], L, 1e-12)
+
+
+def test_doolittle_pasos_diapositivas_8_a_10():
+    esperadas = [
+        [[2, -3, 1], [0, 3, 4], [6, -12, -2]],
+        [[2, -3, 1], [0, 3, 4], [0, -3, -5]],
+        [[2, -3, 1], [0, 3, 4], [0, 0, -1]],
+    ]
+    pasos = _pasos_de(A_DIAPOSITIVAS_8_A_10)
+    assert [paso["lam"] for paso in pasos] == pytest.approx([2, -3, 1], abs=1e-12)
+    for paso, U in zip(pasos, esperadas, strict=True):
+        _assert_filas(paso["U"], U, 1e-12)
+
+
+def test_doolittle_pasos_cantidad():
+    # Una operación por cada elemento bajo la diagonal: 3 en 3x3 y 1 en 2x2.
+    assert len(_pasos_de(A_CHAPRA)) == 3
+    pasos = _pasos_de(A_2X2)
+    assert len(pasos) == 1
+    assert pasos[0]["lam"] == pytest.approx(-1.5, abs=1e-12)
+
+
+def test_doolittle_pasos_claves_y_tipos():
+    # Se admiten claves extra.
+    pasos = _pasos_de(A_CHAPRA)
+    assert len(pasos) == 3
+    for paso in pasos:
+        assert type(paso) is dict
+        assert {"fila", "pivote", "lam", "U", "L"} <= set(paso)
+        assert type(paso["fila"]) is int
+        assert type(paso["pivote"]) is int
+        assert type(paso["lam"]) is float
+        for M in (paso["U"], paso["L"]):
+            assert type(M) is list
+            for fila in M:
+                assert type(fila) is list
+                assert all(type(v) is float for v in fila)
+
+
+def test_doolittle_pasos_chapra_cada_operacion():
+    # La fila q nueva es la anterior más lam por la fila p; las demás no
+    # cambian. La U anterior al primer paso es A.
+    n = len(A_CHAPRA)
+    anterior = A_CHAPRA
+    pasos = _pasos_de(A_CHAPRA)
+    assert [(paso["fila"], paso["pivote"]) for paso in pasos] == [(1, 0), (2, 0), (2, 1)]
+    for paso in pasos:
+        q, p, lam = paso["fila"], paso["pivote"], paso["lam"]
+        for i in range(n):
+            if i == q:
+                esperada = [anterior[q][j] + lam * anterior[p][j] for j in range(n)]
+                assert paso["U"][i] == pytest.approx(esperada, abs=1e-12)
+            else:
+                assert paso["U"][i] == anterior[i]
+        assert paso["L"][q][p] == pytest.approx(-lam, abs=1e-12)
+        anterior = paso["U"]
+
+
+def test_doolittle_pasos_son_copias_independientes():
+    pasos = []
+    L, U = factorizar_lu(A_CHAPRA, pasos=pasos)
+    assert len(pasos) == 3
+    matrices = [L, U]
+    for paso in pasos:
+        matrices += [paso["L"], paso["U"]]
+    assert len({id(M) for M in matrices}) == len(matrices)
+    filas = [fila for M in matrices for fila in M]
+    assert len({id(fila) for fila in filas}) == len(filas)
+
+    # Modificar un paso no cambia el resultado ni los demás pasos.
+    L_antes, U_antes = copy.deepcopy(L), copy.deepcopy(U)
+    primero_antes = copy.deepcopy(pasos[0])
+    pasos[-1]["U"][0][0] = 99.0
+    pasos[-1]["L"][2][1] = 99.0
+    assert L == L_antes
+    assert U == U_antes
+    assert pasos[0] == primero_antes
+
+
+def test_doolittle_ultimo_paso_coincide_con_el_resultado():
+    for A in [A_CHAPRA, A_DIAPOSITIVA_7]:
+        pasos = []
+        L, U = factorizar_lu(A, pasos=pasos)
+        assert pasos[-1]["U"] == U
+        assert pasos[-1]["L"] == L
+
+
+def test_factorizar_lu_mismo_resultado_con_y_sin_pasos():
+    for variante in ["doolittle", "crout"]:
+        for A in [A_CHAPRA, A_DIAPOSITIVA_7]:
+            assert factorizar_lu(A, variante, pasos=[]) == factorizar_lu(A, variante), variante
+            assert factorizar_lu(A, variante, pasos=None) == factorizar_lu(A, variante), variante
+
+
+def test_crout_no_agrega_pasos():
+    assert _pasos_de(A_CHAPRA, "crout") == []
+
+
+def test_factorizar_lu_pasos_se_agregan_al_final():
+    # La lista no se vacía: lo que ya tenía sigue primero.
+    pasos = ["previo"]
+    factorizar_lu(A_CHAPRA, pasos=pasos)
+    assert len(pasos) == 4
+    assert pasos[0] == "previo"
+    assert [(paso["fila"], paso["pivote"]) for paso in pasos[1:]] == [(1, 0), (2, 0), (2, 1)]
+
+
+def test_doolittle_pasos_multiplicador_cero_sin_signo():
+    # Con un cero bajo la diagonal, lam = -0 / 2: debe quedar 0.0 y no -0.0.
+    pasos = _pasos_de([[2, 1, 0], [0, 3, 1], [4, 1, 5]])
+    assert (pasos[0]["fila"], pasos[0]["pivote"]) == (1, 0)
+    assert pasos[0]["lam"] == 0
+    assert str(pasos[0]["lam"]) == "0.0"
