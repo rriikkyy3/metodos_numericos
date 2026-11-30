@@ -15,7 +15,7 @@ ni entrega.
 - Python 3.14.6 de Homebrew, en .venv (creado con /opt/homebrew/bin/python3)
 - NumPy 2.5.5, pytest 9.2.0, pip 26.3
 - VS Code con Python, Pylance y debugpy. Prettier formatea Markdown al guardar.
-- Git en main, sin remoto. Último commit de código: 57f357e.
+- Git en main, sin remoto. Último commit de código: 5ef47f9.
 - OJO: fuera del .venv, `python3` es el 3.9.6 de Apple
 
 ## Fases
@@ -140,7 +140,24 @@ El programa solo necesita Python 3.6 o posterior, sin bibliotecas.
 [VERIFICADO 2026-11-29 con el Python 3.9.6 de Apple]
 ejecutar.bat está SIN PROBAR en Windows.
 
-Suite completa: 261 passed (46 de presentacion, 41 de lu, 28 de main, 34 de newton2x2, 24 de iterativos, 65 de utilidades, 21 de ejemplos y 2 de entorno) [VERIFICADO 2026-11-29].
+## Pruebas de aceptación y robustez (2026-11-29)
+
+tests/test_aceptacion.py prueba los dos apartados del programa contra
+referencias que no salen del propio código:
+
+- Caja negra: ejecuta main.py con subprocess, recorre los 25 ejemplos y
+  comprueba que teclear un ejemplo a mano da lo mismo que verlo resuelto.
+- Oráculo: numpy.linalg.solve para los 18 sistemas lineales.
+- Cada ecuación impresa en el desarrollo (565) se vuelve a calcular.
+- Propiedades con semilla fija: 240 sistemas diagonal dominantes, 120
+  matrices simétricas definidas positivas y Newton desde puntos desplazados.
+- Entradas límite en "Resolver un sistema propio".
+
+Arreglos que salieron de esas pruebas: Ctrl+C y el fin de entrada terminan
+sin error; n va de 1 a 10 y las iteraciones de 1 a 1000; la tolerancia debe
+ser mayor que cero; y una iteración con inf o nan se detiene.
+
+Suite completa: 308 passed (29 de aceptacion, 46 de presentacion, 41 de lu, 36 de main, 37 de newton2x2, 27 de iterativos, 69 de utilidades, 21 de ejemplos y 2 de entorno) [VERIFICADO 2026-11-29].
 
 ## Próximo paso
 

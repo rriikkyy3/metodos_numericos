@@ -185,3 +185,20 @@
 - **Corrección en la matriz de transistores.** Es
   `[[8, 2, 1], [2, 6, 1], [1, 2, 5]]`: se había leído por producto en vez de
   por material, y se detectó antes de llegar al repositorio.
+- **Set de aceptación en `tests/test_aceptacion.py`.** Caja negra con
+  subprocess, oráculo de NumPy, cada ecuación impresa vuelta a calcular,
+  propiedades con semilla fija y entradas límite. Por qué: comprueba el
+  programa real contra referencias que no salen del propio código.
+- **SOR no se prueba con w mayor que 1 sobre matrices dominantes.** Por qué:
+  ahí solo está garantizado para w entre 0 y 1; con w = 1.1 hubo un sistema
+  2x2 dominante que tardó 2427 iteraciones. Con matrices simétricas
+  definidas positivas sí se prueba con w de 0.3 a 1.9.
+- **Ctrl+C y el fin de entrada terminan el programa sin error.** `main`
+  captura `KeyboardInterrupt` y `EOFError` e imprime "Programa terminado.".
+- **Límites en lo que se teclea: n de 1 a 10, iteraciones de 1 a 1000 y
+  tolerancia mayor que cero.** Por qué: un máximo de iteraciones enorme
+  colgaba el programa, y una tolerancia no positiva no se puede cumplir.
+- **Un vector con inf o nan detiene la iteración y registra error infinito.**
+  Por qué: `error_maximo` ignora los nan, y el programa llegaba a declarar
+  convergencia con un nan en la solución. Lo encontró el agente al proponer
+  los tests. No se tocó `error_maximo`; la regla está en los tres métodos.
