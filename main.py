@@ -15,7 +15,7 @@ from utilidades import (
 
 
 def leer_sistema():
-    n = leer_entero("Tamaño del sistema (n): ")
+    n = leer_entero("Tamaño del sistema (n, de 1 a 10): ", 1, None, 10)
     print(f"Matriz A: {n} filas. Cada fila son {n} números en una línea,")
     print("separados por espacios, con coma o punto decimal.")
     A = leer_matriz(n)
@@ -25,7 +25,10 @@ def leer_sistema():
 
 def leer_parada():
     tolerancia = leer_numero("Tolerancia (Enter = 1e-6): ", 1e-6)
-    max_iteraciones = leer_entero("Máximo de iteraciones (Enter = 100): ", 1, 100)
+    while tolerancia <= 0:
+        print("La tolerancia debe ser mayor que cero.")
+        tolerancia = leer_numero("Tolerancia (Enter = 1e-6): ", 1e-6)
+    max_iteraciones = leer_entero("Máximo de iteraciones (1 a 1000, Enter = 100): ", 1, 100, 1000)
     return tolerancia, max_iteraciones
 
 
@@ -47,9 +50,7 @@ def mostrar_iteraciones(historial, tolerancia):
 
 
 def opcion_lu():
-    variante = leer_entero("Variante (1 = Doolittle, 2 = Crout): ")
-    while variante > 2:
-        variante = leer_entero("Escribe 1 o 2: ")
+    variante = leer_entero("Variante (1 = Doolittle, 2 = Crout): ", 1, None, 2)
     n, A, b = leer_sistema()
     if variante == 1:
         L, U = factorizar_lu(A, "doolittle")
@@ -91,9 +92,7 @@ def opcion_newton():
     print("Sistemas disponibles:")
     for i in range(cantidad):
         print(f"  {i + 1}. {SISTEMAS[i][0]}")
-    numero = leer_entero(f"Sistema (1 a {cantidad}, Enter = 1): ", 1, 1)
-    while numero > cantidad:
-        numero = leer_entero(f"Escribe un número de 1 a {cantidad}: ", 1, 1)
+    numero = leer_entero(f"Sistema (1 a {cantidad}, Enter = 1): ", 1, 1, cantidad)
     descripcion, F, J, x0_sugerido = SISTEMAS[numero - 1]
     if x0_sugerido is None:
         mensaje = "Punto inicial (x y): "
@@ -172,7 +171,7 @@ def menu_ejemplos():
             print("Opción no válida.")
 
 
-def main():
+def menu_principal():
     while True:
         print()
         print("Métodos numéricos")
@@ -188,6 +187,14 @@ def main():
             menu_resolver()
         else:
             print("Opción no válida.")
+
+
+def main():
+    try:
+        menu_principal()
+    except (KeyboardInterrupt, EOFError):
+        print()
+        print("Programa terminado.")
 
 
 if __name__ == "__main__":

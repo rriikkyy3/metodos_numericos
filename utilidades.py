@@ -108,18 +108,21 @@ def leer_numero(mensaje, por_defecto=None):
             print("Entrada inválida. Escribe un número.")
 
 
-def leer_entero(mensaje, minimo=1, por_defecto=None):
+def leer_entero(mensaje, minimo=1, por_defecto=None, maximo=None):
     while True:
         texto = input(mensaje)
         if texto.strip() == "" and por_defecto is not None:
             return int(por_defecto)
         try:
             valor = int(texto)
-            if valor >= minimo:
+            if valor >= minimo and (maximo is None or valor <= maximo):
                 return valor
         except ValueError:
             pass
-        print(f"Entrada inválida. Escribe un entero mayor o igual que {minimo}.")
+        if maximo is None:
+            print(f"Entrada inválida. Escribe un entero mayor o igual que {minimo}.")
+        else:
+            print(f"Entrada inválida. Escribe un entero entre {minimo} y {maximo}.")
 
 
 def imprimir_matriz(M, decimales=6):

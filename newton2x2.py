@@ -30,8 +30,10 @@ def newton_2x2(F, J, x0, tolerancia, max_iteraciones=100):
         dy = inversa[1][0] * f[0] + inversa[1][1] * f[1]
         x_nuevo = [float(x[0] - dx), float(x[1] - dy)]
         error = max(abs(x_nuevo[0] - x[0]), abs(x_nuevo[1] - x[1]))
+        if not (math.isfinite(x_nuevo[0]) and math.isfinite(x_nuevo[1])):
+            error = math.inf
         historial.append((k, x_nuevo, error))
-        if error < tolerancia:
+        if error < tolerancia or not math.isfinite(error):
             break
         x = x_nuevo
     return historial
