@@ -15,7 +15,7 @@ ni entrega.
 - Python 3.14.6 de Homebrew, en .venv (creado con /opt/homebrew/bin/python3)
 - NumPy 2.5.5, pytest 9.2.0, pip 26.3
 - VS Code con Python, Pylance y debugpy. Prettier formatea Markdown al guardar.
-- Git en main, sin remoto. Último commit de código: 6ec9aa5.
+- Git en main, sin remoto. Último commit de código: 57f357e.
 - OJO: fuera del .venv, `python3` es el 3.9.6 de Apple
 
 ## Fases
@@ -115,12 +115,37 @@ Presentaciones: `FACTORIZACION_L_U_.pdf`, `JACOBI.pdf`, `GAUS-SEIDEL.pdf`,
 - El error del cero en la diagonal y el aviso de dominancia sugieren
   reordenar las ecuaciones. El programa no las reordena.
 
-Suite completa: 174 passed (20 de main, 34 de newton2x2, 24 de iterativos, 29 de lu, 65 de utilidades y 2 de entorno) [VERIFICADO 2026-11-29].
+## Ejemplos de clase ejecutables (2026-11-29)
+
+No hay sustentación: el profesor revisa el proyecto ejecutándolo, con
+criterio abierto. El programa abre con un menú de dos entradas: ver los
+casos de clase resueltos o resolver un sistema propio.
+
+| Módulo          | Contenido                                                        |
+| --------------- | ---------------------------------------------------------------- |
+| ejemplos.py     | Catálogo de los 25 ejemplos de las diapositivas, y reordenar     |
+| presentacion.py | Muestra cada ejemplo con su desarrollo paso a paso               |
+| main.py         | main, menu_ejemplos y menu_resolver, que es el menú de la fase 6 |
+
+- LU: cada operación de fila, las dos sustituciones y la comprobación
+  A x = b. factorizar_lu anota los pasos en una lista opcional.
+- Jacobi, Gauss-Seidel y SOR: cada iteración desarrollada, la tabla y la
+  solución exacta por LU para comparar.
+- Newton: F, J, determinante, inversa y punto nuevo en cada iteración.
+- Un ejemplo que no converge (racks) se corta en las 10 primeras
+  iteraciones.
+
+Entrega: README.md, ejecutar.bat (Windows) y ejecutar.sh (macOS y Linux).
+El programa solo necesita Python 3.6 o posterior, sin bibliotecas.
+[VERIFICADO 2026-11-29 con el Python 3.9.6 de Apple]
+ejecutar.bat está SIN PROBAR en Windows.
+
+Suite completa: 261 passed (46 de presentacion, 41 de lu, 28 de main, 34 de newton2x2, 24 de iterativos, 65 de utilidades, 21 de ejemplos y 2 de entorno) [VERIFICADO 2026-11-29].
 
 ## Próximo paso
 
-Las seis fases están hechas y el proyecto está cotejado con las diapositivas del profesor.
-Falta preparar la sustentación.
+Las seis fases y la etapa de ejemplos están hechas.
+Falta probar ejecutar.bat en un Windows real y publicar el repositorio (hoy no tiene remoto).
 Pregunta abierta para el profesor: la diapositiva 11 de Jacobi detiene con "menor o igual"
 que la tolerancia, y el código usa "menor" estricto (ver docs/decisiones.md).
 

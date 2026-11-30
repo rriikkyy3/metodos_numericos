@@ -276,3 +276,48 @@ A = [[8, 5, 6], [16, 8, 12], [20, 80, 40]], b = [620, 960, 3500]
 x = (215, 140, -300). No es dominante en ningún orden y Gauss-Seidel no
 converge.
 ```
+
+## Catálogo de ejemplos (2026-11-29)
+
+Resultado de cada ejemplo de `ejemplos.py`, tal como lo fijan los tests.
+Donde la diapositiva no da parámetros se usan x0 = 0 y tolerancia 1e-6.
+[VERIFICADO 2026-11-29: 261 passed]
+
+```text
+LU
+  1 Semillero:           x = (12, 8, 5)
+  2 Diapositiva 7:       solo factoriza
+  3 Diapositivas 8 a 10: x = (4, 2, 1)
+  4 Muebles:             x = (30, -15, 45)
+  5 Diapositiva 13:      x = (4, 3, -2)
+  6 Diapositiva 13:      x = (3, -1, -3)
+
+Jacobi
+  1 filas 1, 3, 2: k = 17, (0.9, 2.1, 3.4)
+  2                k = 18, (-1, 3, 5)
+  3 filas 3, 1, 2: k = 31, (1, -2, -1)
+
+Gauss-Seidel
+  1 Racks:         no converge; por LU, (215, 140, -300)
+  2 Transistores:  k = 9, (99.8039216, 37.2058824, 87.1568627)
+  3 filas 3, 2, 1: k = 8, (1, 4, 3)
+  4                k = 10, (-0.0209281, -0.0318471, -0.2693358)
+
+SOR
+  1 filas 3, 2, 1, w = 1.2:    k = 11, (1, 4, 3)
+  2 w = 1.25, tolerancia 1e-7: k = 15, (3, 4, -5)
+  3 w = 1.2:                   k = 25, (-1, 3, 5)
+  4 w = 1.2, tolerancia 0.02:  k = 7, cerca de (4, -2, 2)
+  5 w = 1.2, tolerancia 0.01:  k = 5, cerca de (1.6428571, -2, 1.0714286)
+  6 Transistores, w = 1.2:     k = 14
+
+Newton, en el orden de SISTEMAS: k = 4, 5, 5, 5, 5, 4
+```
+
+Transistores (`GAUS-SEIDEL.pdf`, diapositiva 15, y `GAUS-SEIDEL_SOR.pdf`,
+diapositiva 8). Las ecuaciones van por material, no por producto:
+
+```text
+A = [[8, 2, 1], [2, 6, 1], [1, 2, 5]], b = [960, 510, 610]
+cobre: 8x + 2y + z = 960 ; zinc: 2x + 6y + z = 510 ; vidrio: x + 2y + 5z = 610
+```

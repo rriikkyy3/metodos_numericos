@@ -157,3 +157,31 @@
   decisión es parte del ejercicio.
 - **Un valor que se redondea a cero se imprime sin signo.** Por qué: evita
   el `-0.000000` en las tablas.
+- **No hay sustentación: el profesor ejecuta el programa, con criterio
+  abierto.** Por eso el programa trae resueltos los ejemplos de clase y no
+  hay que teclear nada para verlos.
+- **Catálogo de 25 ejemplos en `ejemplos.py`, de las cinco presentaciones.**
+  El menú principal tiene dos entradas, y el menú de la fase 6 queda como
+  `menu_resolver`. Por qué: sus tests no cambian de respuestas ni de conteos.
+- **Valores por defecto donde la diapositiva no los da.** x0 en ceros y
+  tolerancia 1e-6; w = 1.2 en los ejemplos de SOR sin w; la errata
+  "+ 52 = 5" se toma como 5 x3; balizas arranca en (1, 3).
+- **Los ejemplos que no son dominantes se muestran tal como están y después
+  reordenados.** Por qué: reordenar es parte del ejercicio.
+- **Racks muestra que Gauss-Seidel no converge y da la solución por LU.** Las
+  soluciones negativas o no enteras se muestran con una nota.
+- **El desarrollo se muestra completo, con todas las iteraciones.** Decisión
+  de Ricardo. Excepción: un ejemplo que no converge se corta en 10.
+- **El desarrollo sale del mismo código que calcula.** `factorizar_lu` anota
+  cada operación de fila en una lista opcional; en los iterativos y en
+  Newton se reconstruye a partir del historial. Por qué: una segunda
+  implementación solo para mostrar podría dar otra cosa.
+- **El veredicto dice el error real, en notación científica.** Por qué: la
+  tabla lo redondea a 6 decimales y parecía igual a la tolerancia.
+- **Entrega por ejecución directa, sin contenedor.** Descartado Podman: el
+  programa no tiene dependencias, y un contenedor cambiaría "tener Python"
+  por "tener Podman". `ejecutar.bat` comprueba Python y abre el menú; no
+  instala nada.
+- **Corrección en la matriz de transistores.** Es
+  `[[8, 2, 1], [2, 6, 1], [1, 2, 5]]`: se había leído por producto en vez de
+  por material, y se detectó antes de llegar al repositorio.
