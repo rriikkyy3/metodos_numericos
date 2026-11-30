@@ -202,3 +202,10 @@
   Por qué: `error_maximo` ignora los nan, y el programa llegaba a declarar
   convergencia con un nan en la solución. Lo encontró el agente al proponer
   los tests. No se tocó `error_maximo`; la regla está en los tres métodos.
+- **El desarrollo usa dos decimales más que la tolerancia, con un mínimo de
+  8.** Por qué: con 6 cifras, las últimas iteraciones imprimían líneas
+  idénticas y las cuentas no cerraban a la vista. Se detectó al revisar la
+  salida real del programa. La tabla de resumen sigue en 6 decimales.
+- **En el desarrollo de Newton los puntos se llaman X0, X1, etc.** Por qué:
+  en la tabla, x1 y x2 son las componentes, y el mismo nombre significaba
+  dos cosas.

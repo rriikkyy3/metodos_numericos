@@ -15,7 +15,7 @@ ni entrega.
 - Python 3.14.6 de Homebrew, en .venv (creado con /opt/homebrew/bin/python3)
 - NumPy 2.5.5, pytest 9.2.0, pip 26.3
 - VS Code con Python, Pylance y debugpy. Prettier formatea Markdown al guardar.
-- Git en main, sin remoto. Último commit de código: 5ef47f9.
+- Git en main, sin remoto. Último commit de código: d648dff.
 - OJO: fuera del .venv, `python3` es el 3.9.6 de Apple
 
 ## Fases
@@ -157,7 +157,7 @@ Arreglos que salieron de esas pruebas: Ctrl+C y el fin de entrada terminan
 sin error; n va de 1 a 10 y las iteraciones de 1 a 1000; la tolerancia debe
 ser mayor que cero; y una iteración con inf o nan se detiene.
 
-Suite completa: 308 passed (29 de aceptacion, 46 de presentacion, 41 de lu, 36 de main, 37 de newton2x2, 27 de iterativos, 69 de utilidades, 21 de ejemplos y 2 de entorno) [VERIFICADO 2026-11-29].
+Suite completa: 310 passed (29 de aceptacion, 48 de presentacion, 41 de lu, 36 de main, 37 de newton2x2, 27 de iterativos, 69 de utilidades, 21 de ejemplos y 2 de entorno) [VERIFICADO 2026-11-29].
 
 ## Próximo paso
 
