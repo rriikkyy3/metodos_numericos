@@ -342,6 +342,38 @@ def test_leer_entero_vacia_con_por_defecto(monkeypatch):
     assert len(llamadas) == 1
 
 
+# leer_entero con maximo: un valor mayor se rechaza y se vuelve a pedir.
+def test_leer_entero_maximo_rechaza_mayores_y_acepta_el_limite(monkeypatch, capsys):
+    llamadas = _simular_input(monkeypatch, ["11", "10"])
+    valor = leer_entero("n: ", maximo=10)
+    assert valor == 10
+    assert type(valor) is int
+    assert len(llamadas) == 2
+    assert capsys.readouterr().out != ""
+
+
+def test_leer_entero_minimo_y_maximo_juntos(monkeypatch):
+    llamadas = _simular_input(monkeypatch, ["0", "11", "5"])
+    assert leer_entero("n: ", minimo=1, maximo=10) == 5
+    assert len(llamadas) == 3
+
+
+def test_leer_entero_sin_maximo_no_limita(monkeypatch):
+    llamadas = _simular_input(monkeypatch, ["1000000"])
+    assert leer_entero("n: ") == 1000000
+    assert len(llamadas) == 1
+
+
+def test_leer_entero_maximo_cuarto_argumento_posicional(monkeypatch):
+    # Orden de la firma: mensaje, minimo, por_defecto, maximo.
+    llamadas = _simular_input(monkeypatch, [""])
+    assert leer_entero("k: ", 1, 100, 1000) == 100
+    assert len(llamadas) == 1
+    llamadas = _simular_input(monkeypatch, ["1001", "1000"])
+    assert leer_entero("k: ", 1, 100, 1000) == 1000
+    assert len(llamadas) == 2
+
+
 # imprimir_matriz. L de Doolittle del sistema de Chapra (docs/casos-de-prueba.md).
 L_DOOLITTLE_CHAPRA = [[1.0, 0.0, 0.0], [0.03333333, 1.0, 0.0], [0.1, -0.02712994, 1.0]]
 

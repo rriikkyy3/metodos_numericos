@@ -390,3 +390,59 @@ def test_sistemas_cada_x0_converge_a_su_solucion():
         _, x, error = newton_2x2(F, J, x0, 1e-6)[-1]
         assert error < 1e-6
         assert x == pytest.approx(solucion, abs=1e-7)
+
+
+# Corte por valores no finitos: si algun componente del punto nuevo es inf o
+# nan, el error de esa fila es inf y la iteracion se detiene ahi. Los dos
+# primeros, confirmados por Ricardo con su implementacion.
+def test_newton_se_detiene_con_error_infinito():
+    # f1 = 1e-200 x - 1e200 ; f2 = y, desde (1, 1). La inversa de J tiene
+    # 1e200 y f1 vale -1e200: el paso en x desborda y x1 = (inf, 0).
+    def F(x, y):
+        return [1e-200 * x - 1e200, y]
+
+    def J(x, y):
+        return [[1e-200, 0.0], [0.0, 1.0]]
+
+    historial = newton_2x2(F, J, [1, 1], 1e-6)
+    assert len(historial) == 2
+    k, x, error = historial[-1]
+    assert k == 1
+    assert x[0] == math.inf
+    assert error == math.inf
+
+
+def test_newton_se_detiene_con_nan_en_el_paso():
+    # f2 es inf - inf = nan y J es la identidad, desde (2, 1): x1 = (nan, nan).
+    def F(x, y):
+        return [x - 1, 1e308 * y * 10 - 1e308 * y * 10]
+
+    def J(x, y):
+        return [[1.0, 0.0], [0.0, 1.0]]
+
+    historial = newton_2x2(F, J, [2, 1], 1e-6)
+    assert len(historial) == 2
+    k, x, error = historial[-1]
+    assert k == 1
+    assert math.isnan(x[0])
+    assert math.isnan(x[1])
+    assert error == math.inf
+
+
+def test_newton_nan_en_x_no_es_convergencia():
+    # J tiene un elemento que desborda: det = inf y la inversa es
+    # [[0, 0], [0, inf / inf]]. Desde (1, 2), x no se mueve e y pasa a nan:
+    # sin el corte, max(0.0, nan) da 0 y se da por convergido.
+    def F(x, y):
+        return [x - 1, y - 1]
+
+    def J(x, y):
+        return [[1e308 * 10, 0.0], [0.0, 1.0]]
+
+    historial = newton_2x2(F, J, [1, 2], 1e-6)
+    assert len(historial) == 2
+    k, x, error = historial[-1]
+    assert k == 1
+    assert x[0] == pytest.approx(1.0, abs=1e-12)
+    assert math.isnan(x[1])
+    assert error == math.inf

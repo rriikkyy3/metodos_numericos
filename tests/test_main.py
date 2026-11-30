@@ -1,5 +1,7 @@
 import builtins
 
+import pytest
+
 from ejemplos import EJEMPLOS
 from main import main, menu_ejemplos, menu_resolver
 
@@ -268,3 +270,103 @@ def test_main_resolver_lu_chapra(monkeypatch, capsys):
 def test_main_principal_opcion_invalida(monkeypatch, capsys):
     _, llamadas = _ejecutar(monkeypatch, capsys, ["9", "x", "0"], main)
     assert llamadas == 3
+
+
+# Ctrl+C: main() captura KeyboardInterrupt, imprime "Programa terminado" y
+# retorna None.
+def test_main_ctrl_c_termina_con_programa_terminado(monkeypatch, capsys):
+    # En el menú principal, en el de ejemplos, en el de resolver, dentro de
+    # leer_entero, a mitad de la matriz y tras un ejemplo.
+    for respuestas in [[], ["1"], ["2"], ["2", "1"], ["2", "2", "3"], ["1", "2"]]:
+        pendientes = list(respuestas)
+
+        def input_falso(*args):
+            if not pendientes:
+                raise KeyboardInterrupt
+            return pendientes.pop(0)
+
+        monkeypatch.setattr(builtins, "input", input_falso)
+        capsys.readouterr()
+        # pytest corta toda la sesión si un test deja escapar KeyboardInterrupt.
+        try:
+            resultado = main()
+        except KeyboardInterrupt:
+            pytest.fail(f"main() dejo escapar KeyboardInterrupt con {respuestas}")
+        assert resultado is None, respuestas
+        assert "Programa terminado" in capsys.readouterr().out, respuestas
+
+
+# Rangos de leer_entero en el menú: n de 1 a 10, máximo de iteraciones de 1 a
+# 1000 y sistema de Newton de 1 a 6. Fuera de rango se vuelve a pedir.
+def test_resolver_n_mayor_que_10_se_vuelve_a_pedir(monkeypatch, capsys):
+    salida, llamadas = _ejecutar(monkeypatch, capsys, ["1", "1", "11", "3", *FILAS_A, B, "0"])
+    assert llamadas == 9
+    assert any(linea.split() == X_CHAPRA for linea in salida.splitlines())
+
+
+def test_resolver_n_10_se_acepta(monkeypatch, capsys):
+    # 2 x_i = 2 i, con i de 1 a 10: x = (1, 2, ..., 10).
+    filas = [" ".join("2" if j == i else "0" for j in range(10)) for i in range(10)]
+    b = " ".join(str(2 * i) for i in range(1, 11))
+    salida, llamadas = _ejecutar(monkeypatch, capsys, ["1", "1", "10", *filas, b, "0"])
+    assert llamadas == 15
+    x = [f"{i}.000000" for i in range(1, 11)]
+    assert any(linea.split() == x for linea in salida.splitlines())
+
+
+def test_resolver_maximo_de_iteraciones_mayor_que_1000_se_vuelve_a_pedir(monkeypatch, capsys):
+    salida, llamadas = _ejecutar(
+        monkeypatch, capsys, ["2", "3", *FILAS_A, B, "0 0 0", "", "1001", "1000", "0"]
+    )
+    assert llamadas == 11
+    assert _empieza_por(salida, ["7", *X_CHAPRA])
+    assert "Convergió" in salida
+    # Si "1001" se aceptara, "1000" se leería como opción del menú.
+    assert "Opción no válida" not in salida
+
+
+def test_resolver_newton_sistema_7_se_vuelve_a_pedir(monkeypatch, capsys):
+    salida, llamadas = _ejecutar(monkeypatch, capsys, ["4", "7", "6", "1 3", "", "", "0"])
+    assert llamadas == 7
+    assert _empieza_por(salida, ["4", "1.150519", "3.411203"])
+
+
+# Tolerancia: debe ser mayor que 0. Con 0 o negativa se avisa y se vuelve a
+# pedir.
+def test_resolver_tolerancia_no_positiva_se_vuelve_a_pedir(monkeypatch, capsys):
+    # (respuestas, llamadas, fila de parada): las de los tests por defecto,
+    # con "0" y "-1" antes del Enter de la tolerancia.
+    rechazadas = ["0", "-1"]
+    casos = [
+        (["2", "3", *FILAS_A, B, "0 0 0", *rechazadas, "", "", "0"], 12, ["7", *X_CHAPRA]),
+        (["3", "3", *FILAS_A, B, "0 0 0", *rechazadas, "", "", "", "0"], 13, ["5", *X_CHAPRA]),
+        (["4", "", "", *rechazadas, "", "", "0"], 8, ["4", "2.000000", "3.000000"]),
+    ]
+    for respuestas, llamadas_esperadas, fila in casos:
+        salida, llamadas = _ejecutar(monkeypatch, capsys, respuestas)
+        assert llamadas == llamadas_esperadas, respuestas
+        assert _empieza_por(salida, fila), respuestas
+        assert "Convergió" in salida, respuestas
+        assert "No convergió" not in salida, respuestas
+        assert "Opción no válida" not in salida, respuestas
+
+
+def test_resolver_tolerancia_no_positiva_avisa(monkeypatch, capsys):
+    # input() está simulado y no imprime: las líneas de más son los avisos.
+    sin_rechazo, _ = _ejecutar(
+        monkeypatch, capsys, ["2", "3", *FILAS_A, B, "0 0 0", "", "", "0"]
+    )
+    con_rechazo, _ = _ejecutar(
+        monkeypatch, capsys, ["2", "3", *FILAS_A, B, "0 0 0", "0", "-1", "", "", "0"]
+    )
+    assert "Convergió" in con_rechazo
+    assert len(con_rechazo.splitlines()) > len(sin_rechazo.splitlines())
+
+
+def test_resolver_tolerancia_positiva_pequena_se_acepta(monkeypatch, capsys):
+    salida, llamadas = _ejecutar(
+        monkeypatch, capsys, ["2", "3", *FILAS_A, B, "0 0 0", "1e-12", "", "0"]
+    )
+    assert llamadas == 10
+    assert "Convergió" in salida
+    assert "No convergió" not in salida

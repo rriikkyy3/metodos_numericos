@@ -1,4 +1,5 @@
 import copy
+import math
 
 import numpy as np
 import pytest
@@ -272,3 +273,48 @@ def test_jacobi_ejercicio_requiere_reordenar():
     _, x, error = historial[-1]
     assert error < 1e-6
     assert x == pytest.approx([0.9, 2.1, 3.4], abs=1e-5)
+
+
+# Corte por valores no finitos: si algun componente del vector nuevo es inf o
+# nan, el error de esa fila es inf y la iteracion se detiene ahi. Recalculado
+# a mano y confirmado por Ricardo con su implementacion.
+A_ENORME = [[1, 1e308], [1e308, 1]]
+
+
+def test_jacobi_se_detiene_con_error_no_finito():
+    # b = x0 = (1, 1): k = 1 da (-1e308, -1e308) con error 1e308, todavia
+    # finito; en k = 2, 1e308 por 1e308 desborda y da (inf, inf).
+    historial = jacobi(A_ENORME, [1, 1], [1, 1], 1e-6)
+    assert len(historial) == 3
+    assert historial[1][1] == pytest.approx([-1e308, -1e308], rel=1e-12)
+    assert historial[1][2] == pytest.approx(1e308, rel=1e-12)
+    k, x, error = historial[-1]
+    assert k == 2
+    assert x == [math.inf, math.inf]
+    assert error == math.inf
+
+
+def test_gauss_seidel_se_detiene_con_error_no_finito():
+    # Con el x1 nuevo, x2 ya desborda en k = 1.
+    for w in [1, 0.5]:
+        historial = gauss_seidel(A_ENORME, [1, 1], [1, 1], 1e-6, w=w)
+        assert len(historial) == 2, w
+        k, x, error = historial[-1]
+        assert k == 1, w
+        assert x[1] == math.inf, w
+        assert error == math.inf, w
+
+
+def test_iterativos_nan_en_x_no_es_convergencia():
+    # En la fila 1, (1e308)(10) + (1e308)(-10) es inf - inf = nan. Las otras
+    # dos ecuaciones ya se cumplen: sin el corte, el error sale 0 y se da por
+    # convergido con un nan en x.
+    A = [[1, 1e308, 1e308], [0, 1, 0], [0, 0, 1]]
+    b = [0, 10, -10]
+    for metodo in METODOS:
+        historial = metodo(A, b, [0, 10, -10], 1e-6)
+        assert len(historial) == 2, metodo.__name__
+        k, x, error = historial[-1]
+        assert k == 1, metodo.__name__
+        assert math.isnan(x[0]), metodo.__name__
+        assert error == math.inf, metodo.__name__
