@@ -1,4 +1,5 @@
 import builtins
+import math
 import re
 
 import pytest
@@ -232,13 +233,28 @@ U_DIAPOSITIVAS_8_A_10 = [[2, -3, 1], [0, 3, 4], [0, 0, -1]]
 
 
 def _g(valor):
-    """El valor en formato "{:g}", con el cero sin signo."""
+    """El valor en formato "{:g}", con el cero sin signo: lineas "error =" y "Comprobación:"."""
     return f"{valor + 0.0:g}"
 
 
-def _entre_corchetes(filas):
+def _n(valor, d=8):
+    """El numero como va en el desarrollo: d decimales sin ceros finales, o 3 cifras bajo 10^(2-d)."""
+    if valor == 0:
+        return "0"
+    if not math.isfinite(valor) or abs(valor) < 10 ** (2 - d):
+        return f"{valor:.3g}"
+    texto = f"{valor:.{d}f}".rstrip("0").rstrip(".")
+    return "0" if texto == "-0" else texto
+
+
+def _d(tolerancia):
+    """Los decimales del desarrollo en los iterativos y en Newton: 8 con 1e-6 y 9 con 1e-7. En LU, 8."""
+    return max(8, math.ceil(-math.log10(tolerancia)) + 2)
+
+
+def _entre_corchetes(filas, d=8):
     """Las filas como van en el desarrollo: "[ 2 -3 1 ]", ya en tokens."""
-    return [["[", *[_g(valor) for valor in fila], "]"] for fila in filas]
+    return [["[", *[_n(valor, d) for valor in fila], "]"] for fila in filas]
 
 
 def _lineas_de_paso(lineas):
@@ -308,8 +324,8 @@ def test_mostrar_lu_pasos_coinciden_con_factorizar_lu(monkeypatch, capsys):
         assert len(impresos) == len(pasos) == 3, titulo
         for numero, (linea, paso) in enumerate(zip(impresos, pasos), 1):
             q, p, lam = paso["fila"], paso["pivote"], paso["lam"]
-            assert f"Paso {numero}: f{q + 1} += {_g(lam)} f{p + 1}" in linea, titulo
-            assert f"L{q + 1}{p + 1} = {_g(-lam)}" in linea, titulo
+            assert f"Paso {numero}: f{q + 1} += {_n(lam)} f{p + 1}" in linea, titulo
+            assert f"L{q + 1}{p + 1} = {_n(-lam)}" in linea, titulo
             filas = [fila.split() for fila in _matriz_del_paso(lineas, numero)]
             assert filas == _entre_corchetes(paso["U"]), (titulo, numero)
 
@@ -354,10 +370,10 @@ def test_mostrar_lu_sustituciones_en_los_5_con_b(monkeypatch, capsys):
         lineas = _mostrar(monkeypatch, capsys, "lu", i)
         adelante = _sustituciones(lineas, "y")
         assert [tokens[0] for tokens in adelante] == ["y1", "y2", "y3"], titulo
-        assert [tokens[-2:] for tokens in adelante] == [["=", _g(valor)] for valor in y], titulo
+        assert [tokens[-2:] for tokens in adelante] == [["=", _n(valor)] for valor in y], titulo
         atras = _sustituciones(lineas, "x")
         assert [tokens[0] for tokens in atras] == ["x3", "x2", "x1"], titulo
-        assert [tokens[-2:] for tokens in atras] == [["=", _g(valor)] for valor in reversed(x)], titulo
+        assert [tokens[-2:] for tokens in atras] == [["=", _n(valor)] for valor in reversed(x)], titulo
         vistos += 1
     assert vistos == 5
 
@@ -540,17 +556,19 @@ def test_mostrar_newton_tabla_completa(monkeypatch, capsys):
 
 
 # Desarrollo de cada iteración, entre la línea de parámetros y la tabla. Los
-# números van en formato "{:g}". Un bloque es la línea "Iteración k" y las que
-# la siguen, consecutivas y sin texto intercalado.
+# números van con d decimales y sin ceros finales (_n y _d); las líneas
+# "error =" siguen en "{:g}". Un bloque es la línea "Iteración k" y las que la
+# siguen, consecutivas y sin texto intercalado.
 ITERACION = re.compile(r"Iteración (\d+)[:,]")
 # Un "-0" suelto: no casa con "-0.5" ni con "1e-06".
 CERO_NEGATIVO = re.compile(r"-0(?![.\d])")
 
-# Líneas de la implementación de Ricardo, recalculadas a mano.
+# Líneas de la implementación de Ricardo, recalculadas a mano con 8 decimales
+# (9 en SOR 2, por su tolerancia de 1e-7).
 # JACOBI.pdf, diapositiva 13, con las filas 2 y 3 intercambiadas.
 JACOBI_1_ITERACION_1 = [
     "Iteración 1:",
-    "x1 = (4.6 - (-2)(0) - (1)(0)) / (6) = 0.766667",
+    "x1 = (4.6 - (-2)(0) - (1)(0)) / (6) = 0.76666667",
     "x2 = (8.7 - (-2)(0)) / (5) = 1.74",
     "x3 = (14.5 - (1)(0)) / (4) = 3.625",
     "error = 3.625",
@@ -558,39 +576,41 @@ JACOBI_1_ITERACION_1 = [
 JACOBI_1_ITERACION_2 = [
     "Iteración 2:",
     "x1 = (4.6 - (-2)(1.74) - (1)(3.625)) / (6) = 0.7425",
-    "x2 = (8.7 - (-2)(0.766667)) / (5) = 2.04667",
-    "x3 = (14.5 - (1)(0.766667)) / (4) = 3.43333",
+    "x2 = (8.7 - (-2)(0.76666667)) / (5) = 2.04666667",
+    "x3 = (14.5 - (1)(0.76666667)) / (4) = 3.43333333",
     "error = 0.306667",
 ]
 # GAUS-SEIDEL.pdf, diapositiva 16.
 GAUSS_SEIDEL_4_ITERACION_1 = [
     "Iteración 1:",
-    "x1 = (1 - (3)(0) - (-5)(0)) / (12) = 0.0833333",
-    "x2 = (1 - (3)(0.0833333) - (-3)(0)) / (-8) = -0.09375",
-    "x3 = (3 - (5)(0.0833333) - (4)(-0.09375)) / (-12) = -0.246528",
+    "x1 = (1 - (3)(0) - (-5)(0)) / (12) = 0.08333333",
+    "x2 = (1 - (3)(0.08333333) - (-3)(0)) / (-8) = -0.09375",
+    "x3 = (3 - (5)(0.08333333) - (4)(-0.09375)) / (-12) = -0.24652778",
     "error = 0.246528",
 ]
-# GAUS-SEIDEL_SOR.pdf, diapositiva 7.
+# GAUS-SEIDEL_SOR.pdf, diapositiva 7. El x3 exacto es -6.650146484375: sus 9
+# decimales fijan d = 9 sin pasar por _d.
 SOR_2_ITERACION_1 = [
     "Iteración 1:",
     "x1 = (1 - 1.25)(1) + 1.25 (24 - (3)(1)) / (4) = 6.3125",
-    "x2 = (1 - 1.25)(1) + 1.25 (30 - (3)(6.3125) - (-1)(1)) / (4) = 3.51953",
-    "x3 = (1 - 1.25)(1) + 1.25 (-24 - (-1)(3.51953)) / (4) = -6.65015",
+    "x2 = (1 - 1.25)(1) + 1.25 (30 - (3)(6.3125) - (-1)(1)) / (4) = 3.51953125",
+    "x3 = (1 - 1.25)(1) + 1.25 (-24 - (-1)(3.51953125)) / (4) = -6.650146484",
     "error = 7.65015",
 ]
-# NEWTON-RAPHSON_2X2.pdf, diapositiva 6.
+# NEWTON-RAPHSON_2X2.pdf, diapositiva 6. Con fracciones: det J = 1249/8 y
+# X1 = (2543/1249, 3552/1249).
 NEWTON_1_ITERACION_1 = [
-    "Iteración 1, desde x0 = (1.5, 3.5):",
-    "F(x0) = (-2.5, 1.625)",
-    "J(x0):",
+    "Iteración 1, desde X0 = (1.5, 3.5):",
+    "F(X0) = (-2.5, 1.625)",
+    "J(X0):",
     "[ 6.5 1.5 ]",
     "[ 36.75 32.5 ]",
     "det J = 156.125",
     "Inversa de J:",
-    "[ 0.208167 -0.00960769 ]",
-    "[ -0.235388 0.0416333 ]",
-    "J^-1 F = (-0.536029, 0.656125)",
-    "x1 = x0 - J^-1 F = (2.03603, 2.84388)",
+    "[ 0.20816653 -0.00960769 ]",
+    "[ -0.23538831 0.04163331 ]",
+    "J^-1 F = (-0.53602882, 0.6561249)",
+    "X1 = X0 - J^-1 F = (2.03602882, 2.8438751)",
     "error = 0.656125",
 ]
 
@@ -599,9 +619,9 @@ def _tokens(textos):
     return [texto.split() for texto in textos]
 
 
-def _punto(x):
-    """El punto como va en el desarrollo: "(1.5, 3.5)"."""
-    return "(" + ", ".join(_g(valor) for valor in x) + ")"
+def _punto(x, d=8):
+    """El punto como va en el desarrollo de Newton: "(1.5, 3.5)"."""
+    return "(" + ", ".join(_n(valor, d) for valor in x) + ")"
 
 
 def _es_iteracion(linea, k=None):
@@ -668,7 +688,7 @@ def _sistema_newton(ejemplo):
     return F, J, newton_2x2(F, J, ejemplo["x0"], ejemplo["tolerancia"])
 
 
-def _linea_del_contrato(metodo, A, b, w, anterior, nuevo, i):
+def _linea_del_contrato(metodo, A, b, w, anterior, nuevo, i, d):
     """La linea de x_i: terminos en orden de j, sin el de j = i ni los de a_ij = 0."""
     terminos = ""
     for j in range(len(A)):
@@ -677,11 +697,11 @@ def _linea_del_contrato(metodo, A, b, w, anterior, nuevo, i):
         # Jacobi usa siempre el valor anterior; Gauss-Seidel y SOR, para
         # j < i, el ya actualizado en esta iteración.
         x_j = anterior[j] if metodo == "jacobi" or j > i else nuevo[j]
-        terminos += f" - ({_g(A[i][j])})({_g(x_j)})"
-    expresion = f"({_g(b[i])}{terminos}) / ({_g(A[i][i])})"
+        terminos += f" - ({_n(A[i][j], d)})({_n(x_j, d)})"
+    expresion = f"({_n(b[i], d)}{terminos}) / ({_n(A[i][i], d)})"
     if metodo == "sor":
-        expresion = f"(1 - {_g(w)})({_g(anterior[i])}) + {_g(w)} {expresion}"
-    return f"x{i + 1} = {expresion} = {_g(nuevo[i])}"
+        expresion = f"(1 - {_n(w, d)})({_n(anterior[i], d)}) + {_n(w, d)} {expresion}"
+    return f"x{i + 1} = {expresion} = {_n(nuevo[i], d)}"
 
 
 # Jacobi, Gauss-Seidel y SOR.
@@ -691,13 +711,13 @@ def test_mostrar_jacobi_1_desarrollo_iteracion_1(monkeypatch, capsys):
 
 
 def test_mostrar_jacobi_1_iteracion_2_usa_valores_anteriores(monkeypatch, capsys):
-    # x2 y x3 usan el x1 de la iteración 1 (0.766667), no el nuevo (0.7425).
+    # x2 y x3 usan el x1 de la iteración 1 (0.76666667), no el nuevo (0.7425).
     lineas = _mostrar(monkeypatch, capsys, "jacobi", 0)
     assert _bloque(lineas, 2, 5) == _tokens(JACOBI_1_ITERACION_2)
 
 
 def test_mostrar_gauss_seidel_4_iteracion_1_usa_valores_actualizados(monkeypatch, capsys):
-    # x2 usa el x1 recién calculado (0.0833333), y x3 los dos nuevos.
+    # x2 usa el x1 recién calculado (0.08333333), y x3 los dos nuevos.
     lineas = _mostrar(monkeypatch, capsys, "gauss_seidel", 3)
     assert _bloque(lineas, 1, 5) == _tokens(GAUSS_SEIDEL_4_ITERACION_1)
 
@@ -749,6 +769,7 @@ def test_mostrar_iterativos_valores_del_historial(monkeypatch, capsys):
     for metodo, i, ejemplo, k in _iterativos():
         titulo = ejemplo["titulo"]
         n = len(ejemplo["A"])
+        d = _d(ejemplo["tolerancia"])
         _, _, historial = _sistema_iterativo(metodo, ejemplo)
         bloques = _bloques(_mostrar(monkeypatch, capsys, metodo, i), n)
         assert [numero for numero, _ in bloques] == _desarrolladas(k), titulo
@@ -756,7 +777,7 @@ def test_mostrar_iterativos_valores_del_historial(monkeypatch, capsys):
             _, x, error = historial[numero]
             tokens = _tokens(bloque)
             finales = [linea[-2:] for linea in tokens if _es_componente(linea)]
-            assert finales == [["=", _g(valor)] for valor in x], (titulo, numero)
+            assert finales == [["=", _n(valor, d)] for valor in x], (titulo, numero)
             assert [linea for linea in tokens if _es_error(linea)] == [["error", "=", _g(error)]], (titulo, numero)
 
 
@@ -766,14 +787,39 @@ def test_mostrar_iterativos_formato_completo_de_cada_linea(monkeypatch, capsys):
         titulo = ejemplo["titulo"]
         A, b, historial = _sistema_iterativo(metodo, ejemplo)
         n = len(A)
+        d = _d(ejemplo["tolerancia"])
         bloques = _bloques(_mostrar(monkeypatch, capsys, metodo, i), n)
         assert [numero for numero, _ in bloques] == _desarrolladas(k), titulo
         for numero, bloque in bloques:
             anterior, nuevo = historial[numero - 1][1], historial[numero][1]
             esperadas = [
-                _linea_del_contrato(metodo, A, b, ejemplo.get("w"), anterior, nuevo, c) for c in range(n)
+                _linea_del_contrato(metodo, A, b, ejemplo.get("w"), anterior, nuevo, c, d) for c in range(n)
             ]
             assert _tokens(bloque[1 : n + 1]) == _tokens(esperadas), (titulo, numero)
+
+
+def test_mostrar_iterativos_iteraciones_consecutivas_no_repiten_sus_lineas(monkeypatch, capsys):
+    # En los 12 que convergen: si el error de la iteración k es 10^-d o más,
+    # algún x_i cambió al menos un paso de la rejilla de d decimales y sus n
+    # líneas no pueden ser las de la iteración k - 1. Con "{:g}", SOR 2
+    # repetía las de las iteraciones 12 a 15.
+    comparados = 0
+    for metodo, i, ejemplo, k in _iterativos():
+        if k is None:
+            continue
+        titulo = ejemplo["titulo"]
+        n = len(ejemplo["A"])
+        d = _d(ejemplo["tolerancia"])
+        _, _, historial = _sistema_iterativo(metodo, ejemplo)
+        bloques = _bloques(_mostrar(monkeypatch, capsys, metodo, i), n)
+        assert [numero for numero, _ in bloques] == _desarrolladas(k), titulo
+        for (_, previo), (numero, bloque) in zip(bloques, bloques[1:]):
+            if historial[numero][2] < 10**-d:
+                continue
+            assert _tokens(bloque[1 : n + 1]) != _tokens(previo[1 : n + 1]), (titulo, numero)
+            comparados += 1
+    # Las 170 iteraciones menos la primera de cada uno: ningún error baja de 10^-d.
+    assert comparados == 158
 
 
 def test_mostrar_iterativo_cero_sin_signo(capsys):
@@ -810,21 +856,31 @@ def test_mostrar_newton_1_iteracion_2_diapositiva_7(monkeypatch, capsys):
     # La diapositiva 7 redondea x1 antes de seguir; aquí va sin redondear.
     lineas = _mostrar(monkeypatch, capsys, "newton", 0)
     bloque = _bloque(lineas, 2, 12)
-    assert bloque[1] == "F(x1) = (-0.064375, -4.75621)".split()
-    assert bloque[3:5] == _tokens(["[ 6.91593 2.03603 ]", "[ 24.2629 35.7413 ]"])
-    assert bloque[5] == "det J = 197.784".split()
-    assert bloque[9] == "J^-1 F = (0.0373282, -0.158413)".split()
-    assert bloque[10] == "x2 = x1 - J^-1 F = (1.9987, 3.00229)".split()
+    assert bloque[1] == "F(X1) = (-0.06437496, -4.7562085)".split()
+    assert bloque[3:5] == _tokens(["[ 6.91593275 2.03602882 ]", "[ 24.26287675 35.74127004 ]"])
+    assert bloque[5] == "det J = 197.78430344".split()
+    assert bloque[9] == "J^-1 F = (0.03732821, -0.15841346)".split()
+    assert bloque[10] == "X2 = X1 - J^-1 F = (1.99870061, 3.00228856)".split()
+
+
+def test_mostrar_newton_linea_de_parametros_desde_X0(monkeypatch, capsys):
+    # En los 6: el punto inicial va con mayúscula, como en el desarrollo, para
+    # no chocar con las columnas x1, x2 de la tabla.
+    for i, ejemplo in enumerate(EJEMPLOS["newton"]):
+        lineas = _mostrar(monkeypatch, capsys, "newton", i)
+        parametros = lineas[_indice(lineas, lambda linea: "con tolerancia" in linea)]
+        assert f"desde X0 = {_punto(ejemplo['x0'])}," in parametros, ejemplo["titulo"]
 
 
 def test_mostrar_newton_una_iteracion_por_k_de_parada(monkeypatch, capsys):
     # En los 6: cada iteración parte del punto anterior del historial.
     for i, (ejemplo, k) in enumerate(zip(EJEMPLOS["newton"], K_DE_PARADA["newton"], strict=True)):
+        d = _d(ejemplo["tolerancia"])
         _, _, historial = _sistema_newton(ejemplo)
         lineas = _mostrar(monkeypatch, capsys, "newton", i)
         encabezados = [linea.split() for linea in lineas if _es_iteracion(linea)]
         esperados = [
-            f"Iteración {j}, desde x{j - 1} = {_punto(historial[j - 1][1])}:" for j in range(1, k + 1)
+            f"Iteración {j}, desde X{j - 1} = {_punto(historial[j - 1][1], d)}:" for j in range(1, k + 1)
         ]
         assert encabezados == _tokens(esperados), ejemplo["titulo"]
 
@@ -836,7 +892,7 @@ def test_mostrar_newton_estructura_de_cada_iteracion(monkeypatch, capsys):
         bloques = _bloques(_mostrar(monkeypatch, capsys, "newton", i), 2)
         assert [numero for numero, _ in bloques] == _desarrolladas(k), titulo
         for numero, bloque in bloques:
-            previo = f"x{numero - 1}"
+            previo = f"X{numero - 1}"
             # El último bloque llega hasta la tabla y trae además su título.
             if numero < k:
                 assert len(bloque) == 12, (titulo, numero)
@@ -849,23 +905,24 @@ def test_mostrar_newton_estructura_de_cada_iteracion(monkeypatch, capsys):
                 tokens = bloque[j].split()
                 assert len(tokens) == 4 and tokens[0] == "[" and tokens[-1] == "]", (titulo, numero, j)
             assert bloque[9].startswith("J^-1 F = ("), (titulo, numero)
-            assert bloque[10].startswith(f"x{numero} = {previo} - J^-1 F = ("), (titulo, numero)
+            assert bloque[10].startswith(f"X{numero} = {previo} - J^-1 F = ("), (titulo, numero)
             assert bloque[11].startswith("error = "), (titulo, numero)
 
 
 def test_mostrar_newton_valores_del_historial(monkeypatch, capsys):
-    # En los 6: la línea "x{k} = ..." termina en el punto del historial en k,
+    # En los 6: la línea "X{k} = ..." termina en el punto del historial en k,
     # y el error es el de esa iteración.
     for i, (ejemplo, k) in enumerate(zip(EJEMPLOS["newton"], K_DE_PARADA["newton"], strict=True)):
         titulo = ejemplo["titulo"]
+        d = _d(ejemplo["tolerancia"])
         _, _, historial = _sistema_newton(ejemplo)
         bloques = _bloques(_mostrar(monkeypatch, capsys, "newton", i), 2)
         assert [numero for numero, _ in bloques] == _desarrolladas(k), titulo
         for numero, bloque in bloques:
             _, x, error = historial[numero]
             tokens = _tokens(bloque)
-            nuevos = [linea[-3:] for linea in tokens if linea[:2] == [f"x{numero}", "="]]
-            assert nuevos == [["=", *_punto(x).split()]], (titulo, numero)
+            nuevos = [linea[-3:] for linea in tokens if linea[:2] == [f"X{numero}", "="]]
+            assert nuevos == [["=", *_punto(x, d).split()]], (titulo, numero)
             assert [linea for linea in tokens if _es_error(linea)] == [["error", "=", _g(error)]], (titulo, numero)
 
 
@@ -874,6 +931,7 @@ def test_mostrar_newton_F_J_e_inversa_coinciden_con_el_modulo(monkeypatch, capsy
     # las funciones de SISTEMAS y con inversa_2x2.
     for i, (ejemplo, k) in enumerate(zip(EJEMPLOS["newton"], K_DE_PARADA["newton"], strict=True)):
         titulo = ejemplo["titulo"]
+        d = _d(ejemplo["tolerancia"])
         F, J, historial = _sistema_newton(ejemplo)
         bloques = _bloques(_mostrar(monkeypatch, capsys, "newton", i), 2)
         assert [numero for numero, _ in bloques] == _desarrolladas(k), titulo
@@ -888,11 +946,11 @@ def test_mostrar_newton_F_J_e_inversa_coinciden_con_el_modulo(monkeypatch, capsy
                 inversa[1][0] * f[0] + inversa[1][1] * f[1],
             ]
             tokens = _tokens(bloque)
-            assert tokens[1] == f"F(x{numero - 1}) = {_punto(f)}".split(), (titulo, numero)
-            assert tokens[3:5] == _entre_corchetes(M), (titulo, numero)
-            assert tokens[5] == ["det", "J", "=", _g(det)], (titulo, numero)
-            assert tokens[7:9] == _entre_corchetes(inversa), (titulo, numero)
-            assert tokens[9] == f"J^-1 F = {_punto(delta)}".split(), (titulo, numero)
+            assert tokens[1] == f"F(X{numero - 1}) = {_punto(f, d)}".split(), (titulo, numero)
+            assert tokens[3:5] == _entre_corchetes(M, d), (titulo, numero)
+            assert tokens[5] == ["det", "J", "=", _n(det, d)], (titulo, numero)
+            assert tokens[7:9] == _entre_corchetes(inversa, d), (titulo, numero)
+            assert tokens[9] == f"J^-1 F = {_punto(delta, d)}".split(), (titulo, numero)
 
 
 # Orden del desarrollo respecto a lo que ya se imprimía.

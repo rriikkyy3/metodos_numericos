@@ -1,4 +1,5 @@
 import builtins
+import math
 import random
 import re
 import subprocess
@@ -292,6 +293,9 @@ def test_oraculo_newton_F_se_anula():
 # BLOQUE 3. Cada ecuacion impresa es cierta.
 INCOGNITA = re.compile(r"[xy]\d+")
 SOLO_ARITMETICA = re.compile(r"[\d.e+\-*/() ]+")
+# Un numero de una expresion impresa. El "-" de una resta va entre espacios y
+# no entra; el de "(-2)" si.
+NUMERO = re.compile(r"-?\d+(?:\.\d+)?(?:e[-+]\d+)?")
 PASO = re.compile(r"Paso (\d+): f(\d+) \+= (\S+) f(\d+), y L(\d)(\d) = (\S+)")
 
 
@@ -316,17 +320,41 @@ def _evaluar(expresion):
     return eval(python, {"__builtins__": {}})
 
 
+def _d(tolerancia):
+    """Los decimales del desarrollo en los iterativos y en Newton, como en tests/test_presentacion.py."""
+    return max(8, math.ceil(-math.log10(tolerancia)) + 2)
+
+
+def _cota(expresion, u):
+    """Lo mas que el redondeo a d decimales separa una expresion de su valor impreso.
+
+    Cada numero impreso dista a lo sumo u = 0.5 * 10^-d del que uso el calculo:
+    se mueve u cada numero de la expresion, se suman los cambios del resultado
+    y se suma u por el valor impreso.
+    """
+    base = _evaluar(expresion)
+    cota = u
+    for numero in NUMERO.finditer(expresion):
+        movido = repr(float(numero.group()) + u)
+        cota += abs(_evaluar(expresion[: numero.start()] + movido + expresion[numero.end() :]) - base)
+    return cota
+
+
 def test_cada_ecuacion_impresa_es_cierta(monkeypatch, capsys):
     # Lineas "x{i} = <expresion> = <valor>" e "y{i} = <expresion> = <valor>".
-    # Los operandos se imprimen con 6 cifras: tolerancia relativa 2e-4.
+    # La tolerancia de cada linea es lo que permite el redondeo de sus numeros
+    # (_cota), con un 1 % por los terminos de segundo orden. En Jacobi 1 queda
+    # cerca de 1.4e-8; con "{:g}" la diferencia llegaba a 1e-6.
     ecuaciones = 0
     for metodo in METODOS:
-        for i in range(len(EJEMPLOS[metodo])):
+        for i, ejemplo in enumerate(EJEMPLOS[metodo]):
+            u = 0.5 * 10 ** -(8 if metodo == "lu" else _d(ejemplo["tolerancia"]))
             for linea in _mostrar(monkeypatch, capsys, metodo, i):
                 partes = linea.split(" = ")
-                if len(partes) != 3 or not INCOGNITA.fullmatch(partes[0]) or "J^-1 F" in linea:
+                if len(partes) != 3 or not INCOGNITA.fullmatch(partes[0]):
                     continue
-                assert _evaluar(partes[1]) == pytest.approx(float(partes[2]), rel=2e-4), (
+                tol = 1.01 * _cota(partes[1], u)
+                assert _evaluar(partes[1]) == pytest.approx(float(partes[2]), abs=tol), (
                     metodo, i, linea,
                 )
                 ecuaciones += 1
@@ -363,9 +391,10 @@ def test_lu_cada_paso_aplica_su_operacion(monkeypatch, capsys):
                     assert matriz[r] == anterior[r], (titulo, linea, r)
                     continue
                 for j in range(n):
-                    # El resultado puede ser 0: la tolerancia va con los operandos.
+                    # Los cuatro numeros impresos (los dos elementos de f{q}, lam
+                    # y el de f{p}) distan a lo sumo 5e-9 de los calculados.
                     termino = lam * anterior[p][j]
-                    tol = 2e-4 * (abs(anterior[q][j]) + abs(termino)) + 1e-12
+                    tol = 1.01 * 5e-9 * (2 + abs(lam) + abs(anterior[p][j]))
                     assert matriz[q][j] == pytest.approx(anterior[q][j] + termino, abs=tol), (
                         titulo, linea, j,
                     )
