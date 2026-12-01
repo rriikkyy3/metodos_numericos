@@ -15,7 +15,7 @@ ni entrega.
 - Python 3.14.6 de Homebrew, en .venv (creado con /opt/homebrew/bin/python3)
 - NumPy 2.5.5, pytest 9.2.0, pip 26.3
 - VS Code con Python, Pylance y debugpy. Prettier formatea Markdown al guardar.
-- Git en main, sin remoto. Último commit de código: d648dff.
+- Git en main, sin remoto. Último commit de código: 3cfbec6.
 - OJO: fuera del .venv, `python3` es el 3.9.6 de Apple
 
 ## Fases

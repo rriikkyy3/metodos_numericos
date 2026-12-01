@@ -32,7 +32,7 @@
   completos por heredoc. Código: `grep -n` antes de cada edición, y una
   edición por guardado. Por qué: Prettier formatea Markdown al guardar e
   inserta líneas; el 2026-11-15 dos ediciones por número de línea cayeron
-  en la línea equivocada (arreglo en el commit d6a0077).
+  en la línea equivocada (arreglo en el commit 1bb9045).
 - **Commits en inglés, `type(module): description`, un propósito por commit.**
 - **Lectura por consola en tres funciones.** `convertir_fila` convierte y
   valida una línea, sin `input()` ni `print()`; `leer_vector` y `leer_matriz`
