@@ -15,7 +15,7 @@ ni entrega.
 - Python 3.14.6 de Homebrew, en .venv (creado con /opt/homebrew/bin/python3)
 - NumPy 2.5.5, pytest 9.2.0, pip 26.3
 - VS Code con Python, Pylance y debugpy. Prettier formatea Markdown al guardar.
-- Git en main, sin remoto. Último commit de código: 3cfbec6.
+- Git en main, publicado en https://github.com/rriikkyy3/metodos_numericos (público). Último commit de código: 3cfbec6.
 - OJO: fuera del .venv, `python3` es el 3.9.6 de Apple
 
 ## Fases
@@ -162,7 +162,7 @@ Suite completa: 310 passed (29 de aceptacion, 48 de presentacion, 41 de lu, 36 d
 ## Próximo paso
 
 Las seis fases y la etapa de ejemplos están hechas.
-Falta probar ejecutar.bat en un Windows real y publicar el repositorio (hoy no tiene remoto).
+Falta probar ejecutar.bat en un Windows real.
 Pregunta abierta para el profesor: la diapositiva 11 de Jacobi detiene con "menor o igual"
 que la tolerancia, y el código usa "menor" estricto (ver docs/decisiones.md).
 

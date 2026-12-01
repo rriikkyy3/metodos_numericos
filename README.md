@@ -20,7 +20,8 @@ que instalar nada más.
 
 ### Windows
 
-1. Descargue el proyecto y, si viene comprimido, descomprímalo.
+1. Descargue el proyecto desde <https://github.com/rriikkyy3/metodos_numericos> (botón **Code**, opción
+   **Download ZIP**) y descomprímalo.
 2. Abra la carpeta y haga doble clic en `ejecutar.bat`.
 
 Ese archivo comprueba que el equipo tenga Python 3 y abre el programa. No

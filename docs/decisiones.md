@@ -209,3 +209,8 @@
 - **En el desarrollo de Newton los puntos se llaman X0, X1, etc.** Por qué:
   en la tabla, x1 y x2 son las componentes, y el mismo nombre significaba
   dos cosas.
+- **Publicado en https://github.com/rriikkyy3/metodos_numericos, público, en la cuenta personal de Ricardo.** Por
+  qué: el profesor descarga el ZIP sin necesitar cuenta. Se publica todo,
+  incluidos `docs/`, `CLAUDE.md` y `.claude/`. Antes de subir se reescribió
+  el autor de los 55 commits del correo corporativo al personal; cambiaron
+  los hashes y los dos que citaban los documentos se actualizaron.
